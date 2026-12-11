@@ -62,6 +62,11 @@ async function browserChecks() {
         const card=await p.locator('#episode').boundingBox();
         const close=await p.locator('#dismiss').boundingBox();
         const timeline=await p.locator('#timeline').boundingBox();
+        if(width<=630 || height<=480){
+          assert(card.height<=182,`Phone episode card taller than 182px at ${width}×${height}: ${card.height}px`);
+          const actions=await p.locator('#episode .ep-actions button').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect()));
+          assert(actions.every(a=>a.width>=44&&a.height>=44),'The compact card retains full-size tap targets');
+        }
         assert(card && card.x>=0 && card.y>=0 && card.x+card.width<=width+.1 && card.y+card.height<=timeline.y+.1, `Episode card does not fit at ${width}×${height}`);
         assert(close && close.y>=0 && close.y+close.height<=height,`Close control clipped at ${width}×${height}`);
       }

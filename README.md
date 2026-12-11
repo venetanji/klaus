@@ -10,7 +10,7 @@ Open `index.html` in a browser. For local HTTP testing, run `python3 -m http.ser
 
 Click **Trailer → Set video links**. Choose the trailer or an episode, paste its approved HTTPS YouTube link, and save. **Export HTML** downloads a copy with the saved links and any portraits embedded; rename it `index.html` when adopting it as the site. Start from the current site version when exporting. The checked-in site has no screener links or cast photos.
 
-The repository is ready for static GitHub Pages hosting: after merging, set **Settings → Pages → Deploy from a branch → main / (root)**. Real embeds need an HTTPS origin and an embeddable video; open the direct YouTube link signed out to confirm access. Nothing in this repository uploads video.
+The repository is ready for static GitHub Pages hosting: select **Settings → Pages → Source → GitHub Actions**. The included workflow deploys changes to the atlas from `main` and also supports **Run workflow** from Actions. Real embeds need an HTTPS origin and an embeddable video; open the direct YouTube link signed out to confirm access. Nothing in this repository uploads video.
 
 ## Terrain and dates
 
