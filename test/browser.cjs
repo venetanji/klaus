@@ -11,6 +11,22 @@ async function browserChecks() {
     args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
   });
   try {
+    const compact=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    const rulerPage=await compact.newPage();
+    await rulerPage.goto(url+'?flat#episode=2');
+    const positions=await rulerPage.locator('.tick').evaluateAll(ts=>ts.map(t=>{
+      const middle=sel=>{const r=t.querySelector(sel).getBoundingClientRect();return r.y+r.height/2;};
+      const n=t.parentElement,line=n.getBoundingClientRect().y+parseFloat(getComputedStyle(n).getPropertyValue('--ruler'));
+      return {badge:middle('.episode-no'),line,year:middle('.yr')};
+    }));
+    assert.equal(positions.length,8);
+    for(const p of positions){
+      assert(p.badge<p.year,'every episode number should sit above its year');
+      assert(Math.abs(p.line-p.year)<Math.abs(p.line-p.badge),'the year should read closer to the ruler than the badge');
+    }
+    await compact.close();
+    cases.push('Ruler: episode seals above the nearby dates on both lanes');
+
     for(const mode of ['map-card','card-map','map-timeline','card-only']){
       const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
       try{
