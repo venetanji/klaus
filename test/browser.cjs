@@ -11,6 +11,100 @@ async function browserChecks() {
     args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
   });
   try {
+    const mobile = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,reducedMotion:'reduce'});
+    const episode = await mobile.newPage();
+    await episode.goto(url+'?flat');
+    await episode.getByRole('region',{name:'Episode carousel'}).waitFor();
+    assert.match(await episode.locator('#date').innerText(),/Episode 01/);
+    await episode.getByRole('button',{name:'Next episode'}).click();
+    await episode.getByRole('button',{name:'Next episode'}).click();
+    assert.match(await episode.locator('#date').innerText(),/Episode 03.*1389–91/);
+    assert.equal(await episode.locator('.tick[aria-current]').getAttribute('data-ep'),'3');
+    assert.match(episode.url(),/#episode=3/);
+    const r=await episode.locator('#episode-span').boundingBox();
+    const first=await episode.locator('.tick[data-ep="1"]').boundingBox();
+    const last=await episode.locator('.tick[data-ep="8"]').boundingBox();
+    assert(Math.abs(r.width-(last.x-first.x)*2/14)<1,'1389–91 band spans two years on the linear ruler');
+    await episode.getByRole('button',{name:'Episode places'}).click();
+    const stops=episode.getByRole('dialog');
+    assert.match(await stops.innerText(),/1389[\s\S]*Åsle[\s\S]*Lindholm[\s\S]*1391[\s\S]*Wismar[\s\S]*Stockholm/);
+    await stops.getByRole('button',{name:'Stockholm',exact:true}).click();
+    assert.equal(await episode.locator('[data-city="Stockholm"]').getAttribute('data-picked'),'true');
+    assert.match(episode.url(),/city=Stockholm/);
+    await episode.waitForFunction(()=>{
+      const top=document.querySelector('.top').getBoundingClientRect().bottom;
+      const bottom=document.querySelector('#episode').getBoundingClientRect().top;
+      const pin=document.querySelector('[data-city="Stockholm"]').getBoundingClientRect();
+      return Math.abs(pin.x+pin.width/2-innerWidth/2)<2&&Math.abs(pin.y+pin.height/2-(top+bottom)/2)<3;
+    },undefined,{timeout:1500});
+    const cdp=await mobile.newCDPSession(episode);
+    const card=await episode.locator('#copy').boundingBox();
+    const swipe=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:[{x,y:card.y+card.height/2}]});
+    await swipe('touchStart',card.x+card.width-12); await swipe('touchMove',card.x+34); await swipe('touchEnd');
+    assert.match(await episode.locator('#date').innerText(),/Episode 04/);
+    assert.equal(await episode.locator('.tick[aria-current]').getAttribute('data-ep'),'4');
+    const ruler=await episode.locator("#timeline").boundingBox();
+    const at=async (i)=>{const t=await episode.locator(".tick").nth(i).boundingBox();return t.x+t.width/2};
+    const drag=(type,x)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:x===undefined?[]:[{x,y:ruler.y+ruler.height/2}]});
+    await drag("touchStart",await at(3)); await drag("touchMove",await at(5));
+    assert.equal(await episode.locator(".tick[aria-current]").getAttribute("data-ep"),"6","drag previews the episode under the finger before release");
+    await drag("touchMove",await at(7)); await drag("touchEnd");
+    assert.match(episode.url(),/#episode=8/);
+    assert.equal(await episode.getByRole('button',{name:/Play episode/}).count(),0);
+    await episode.goto(url+'?flat#episode=1');
+    await episode.getByRole('button',{name:'Episode places'}).click();
+    assert.match(await episode.getByRole('dialog').innerText(),/1376.*prologue/i);
+    await mobile.close();
+    cases.push('Carousel: swipe and arrows, dated city picks, prologue, timeline and URL sync');
+    const pan = await browser.newPage({viewport:{width:1200,height:800}});
+    await pan.goto(url+'?flat#episode=3');
+    const stockholm=pan.locator('[data-city="Stockholm"]');
+    await stockholm.waitFor();
+    const original=await stockholm.boundingBox();
+    const before=Math.hypot(original.x+original.width/2-600,original.y+original.height/2-400);
+    assert(before>30);
+    await stockholm.click();
+    await pan.waitForFunction((before)=>{
+      const r=document.querySelector('[data-city="Stockholm"]').getBoundingClientRect();
+      const d=Math.hypot(r.x+r.width/2-600,r.y+r.height/2-400);return d>8&&d<before-3;
+    },before,{timeout:1800});
+    await pan.waitForFunction(()=>{
+      const r=document.querySelector('[data-city="Stockholm"]').getBoundingClientRect();
+      return Math.hypot(r.x+r.width/2-600,r.y+r.height/2-400)<2;
+    },undefined,{timeout:3000});
+    await pan.close();
+    cases.push('City pins: animated desktop centering and unobscured phone placement');
+
+    const fixture = await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+    const film=await fixture.newPage(), html=await fetch(url).then(r=>r.text());
+    const origin='https://atlas-test.example';
+    let embeds=0, thumbnails=0;
+    await fixture.route(origin+'/**',route=>route.fulfill({contentType:'text/html',body:html.replace(/(id="links">)\{\}/,'$1{"ep3":"M7lc1UVf-VE","ep4":"aaaaaaaaaaa"}')}));
+    await fixture.route('https://i.ytimg.com/**',route=>{
+      thumbnails++;
+      return route.request().url().includes('aaaaaaaaaaa')?route.abort():route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#945321"/></svg>'});
+    });
+    await fixture.route('https://www.youtube-nocookie.com/**',route=>{
+      embeds++; return route.fulfill({contentType:'text/html',body:'<title>Local player substitute</title>'});
+    });
+    await film.goto(origin+'/?flat#episode=3');
+    await film.locator('#film img').waitFor();
+    await film.waitForFunction(()=>document.querySelector('#film img')?.naturalWidth>0);
+    assert.equal(embeds,0); assert.equal(thumbnails,1);
+    await film.getByRole('button',{name:/Play episode 3/i}).click();
+    const frame=film.locator('#dialog iframe');
+    await frame.waitFor();
+    const dimensions=await frame.boundingBox(); assert(dimensions.width>=200&&dimensions.height>=200);
+    assert.match(await frame.getAttribute('src'),/embed\/M7lc1UVf-VE.*playsinline=1.*autoplay=1/);
+    assert.match(await film.getByRole('link',{name:'Watch on YouTube'}).getAttribute('href'),/watch\?v=M7lc1UVf-VE/);
+    await film.locator('#dialog-close').click(); assert.equal(await frame.count(),0);
+    await film.getByRole('button',{name:'Next episode'}).click();
+    await film.waitForFunction(()=>!document.querySelector('#film img'));
+    assert(await film.getByRole('button',{name:/Play episode 4/i}).isVisible(),'missing thumbnail preserves the play control');
+    assert.equal(await film.evaluate(()=>document.documentElement.scrollHeight),568);
+    await fixture.close();
+    cases.push('Media: thumbnail renders, click mounts player, player tears down, missing image falls back');
+
     for (const [width,height] of widthCases) {
       const context = await browser.newContext({viewport:{width,height},hasTouch:width<=600,isMobile:width<=600,deviceScaleFactor:1});
       await context.addInitScript(() => {
