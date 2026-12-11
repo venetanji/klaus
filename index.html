@@ -415,6 +415,8 @@ footer::before{content:"";position:absolute;inset:-27px -10px -8px;background:li
 #episode #date{font-size:.85rem;letter-spacing:.03em;line-height:1.18;font-variant-numeric:tabular-nums;margin-bottom:.18rem}
 #episode h1{padding:0;font-size:clamp(1.28rem,4.9vw,1.75rem);line-height:1.04;text-wrap:pretty}
 #episode #copy{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:1rem;line-height:1.2;margin:.4rem .1rem .22rem}
+#episode #copy[data-place]{display:block;text-wrap:pretty}
+#copy .city-name{color:#f4d29d;font-weight:700}
 #film-cover{position:relative;isolation:isolate;width:100%;aspect-ratio:1.67;min-height:52px;overflow:hidden;background:#343127;border:1px solid #b89c727a;border-radius:3px;color:#fff0cf}
 #film-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(#1516133b,#19140fbd),var(--atlas-image,none) var(--cover-x,57%) var(--cover-y,52%)/440% auto no-repeat;z-index:-1}
 #film{display:grid;place-items:center;position:absolute;inset:0;width:100%;border:0;color:inherit;background:#1b191539;padding:0}
@@ -608,6 +610,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button class="bare" id="next-episode" aria-label="Next episode" type="button"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg></button>
 </div>
 <div id="ep-status" class="sr-only" role="status"></div>
+<div id="city-status" class="sr-only" role="status"></div>
 </section>
 <nav id="episode-cast" class="episode-portraits" aria-label="Cast in this episode"></nav>
 <footer>
@@ -862,7 +865,7 @@ image.onload=()=>{
  hasImage=true;sampleChart();
  if(!new URLSearchParams(location.search).has('flat'))gl=makeGL();
  if(!gl)useFlat();else document.documentElement.dataset.renderer='WebGL elevation mesh';
- resize();syncWeather();
+ resize();if(place)centerCity(place);syncWeather();
 };
 image.src='data:image/webp;base64,'+$('#map-texture').textContent.trim();
 pane.style.setProperty('--atlas-image','url('+image.src+')');
@@ -950,6 +953,46 @@ const stops=[
  [['c. 1400',['Hamburg']]]
 ];
 const featuredPlaces=stops.map(groups=>new Set(groups.filter(([, ,kind])=>!kind?.reference).flatMap(([,cities])=>cities)));
+// Keep general orientation separate from a city's role in the selected episode.
+const cityNotes={
+ Hamburg:'Elbe trading city and the setting of Klaus’s final reckoning.',
+ 'Lübeck':'A Hanseatic port on the Trave and a broker in the Baltic peace.',
+ Wismar:'Mecklenburg port where Klaus takes his first cargo from Anna.',
+ Rostock:'The other Mecklenburg port that backs privateering against Denmark.',
+ Stralsund:'Hanseatic port on the coast facing Rügen.',
+ Greifswald:'Hanseatic port on the southern Baltic coast.',
+ Copenhagen:'A Danish port on the Sound, on Margaret’s side.',
+ Helsingborg:'Site of the documented release in September 1395.',
+ Lund:'Margaret is recognized as ruler of Denmark here in 1387.',
+ Falsterbo:'Oluf dies here in 1387, leaving the succession open.',
+ Lindholm:'Albrecht and his son Erik are held at this castle after Åsle.',
+ 'Åsle':'Albrecht and his son Erik are captured here in 1389.',
+ Stockholm:'The Swedish port Klaus first sails to with Anna’s cargo.',
+ Visby:'A contested port on Gotland and a refuge for the crew.',
+ Kalmar:'Margaret’s heir Erik of Pomerania is crowned here in 1397.',
+ 'Reval / Tallinn':'Hanseatic port on the Gulf of Finland.',
+ 'Danzig / Gdańsk':'Hanseatic port near the mouth of the Vistula.',
+ 'Elbing / Elbląg':'Hanseatic trading town near the Vistula Lagoon.',
+ 'Thorn / Toruń':'Hanseatic trading town inland on the Vistula.',
+ Bornholm:'A Baltic island south of Sweden; an orientation point.',
+ 'Öland':'The long island off Sweden’s east coast; an orientation point.',
+ Slite:'Gotland harbor offered as refuge for a share of prizes.'
+};
+const episodeCityNotes=[
+ {Hamburg:'In the prologue, a tavern joke earns young Klaus a place at the table.'},
+ {},
+ {Stockholm:'Albrecht’s supporters keep the city after his capture. Klaus brings Anna’s cargo.'},
+ {Stockholm:'Winter 1393–94. Ships bring food to the besieged city.',Visby:'The crew comes together here while control of Gotland is contested.'},
+ {Lindholm:'The truce is agreed here in June 1395.',Stockholm:'The seven towns hold the city as security for the truce.'},
+ {Visby:'Erik of Mecklenburg dies on Gotland after his bid for Stockholm fails.'},
+ {Stockholm:'The city passes to Margaret in 1398, separately from Gotland.',Visby:'The Teutonic Order takes Gotland. The crew loses its refuge.'},
+ {Hamburg:'The finale follows the consequences of Klaus’s last voyage and the names he leaves behind.'}
+];
+function placeDescription(city){
+ const guarantor=stops[Eselected].find(([, ,kind])=>kind?.reference)?.[1].includes(city);
+ return episodeCityNotes[Eselected][city]??
+  (guarantor?'One of the seven towns that guarantee the 1395 settlement.':cityNotes[city]);
+}
 const prev=$('#prev-episode'), next=$('#next-episode'), places=$('#places');
 const advance=dir=>setEpisode(Eselected+dir,'',true);
 prev.onclick=()=>advance(-1);next.onclick=()=>advance(1);places.onclick=showStops;
@@ -991,14 +1034,23 @@ function nearestPin(e,fallback){
  }
  return nearest;
 }
+function renderPlaceNote(){
+ const copy=$('#copy'),live=$('#city-status');
+ const note=place&&placeDescription(place);
+ copy.toggleAttribute('data-place',Boolean(note));
+ if(!note){copy.textContent=EP[Eselected][3];live.textContent='';return;}
+ copy.replaceChildren(icon('strong','city-name',place+' · '),note);
+ live.textContent=place+'. '+note;
+}
 function pickCity(n){
- place=n;reflect();updateURL();centerCity(n);
+ place=n;pane.hidden=false;renderPlaceNote();reflect();updateURL();centerCity(n);
 }
 function reflect(){
  const active=featuredPlaces[Eselected], small=W<650;
  for(const [n,{el}] of nodes){
   const is=active.has(n);
   el.dataset.active=String(is);el.dataset.picked=String(place===n);
+  if(place===n)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current');
   el.dataset.label=String(place===n||(is&&(!small||active.size<=4)));
  }
  tickNodes.forEach((t,i)=>{if(i===Eselected)t.setAttribute('aria-current','step');else t.removeAttribute('aria-current')});
@@ -1007,7 +1059,7 @@ function reflect(){
 function setEpisode(i,city,show){
  Eselected=clamp(i,0,EP.length-1);place=city||'';setSeason(Eselected);
  const e=EP[Eselected], number=Eselected+1;
- $('#date').textContent='Episode '+String(number).padStart(2,'0')+' · '+e[1];$('#name').textContent=e[0];$('#copy').textContent=e[3];
+ $('#date').textContent='Episode '+String(number).padStart(2,'0')+' · '+e[1];$('#name').textContent=e[0];renderPlaceNote();
  $('#ep-status').textContent='Episode '+number+' of '+EP.length+', '+e[0]+', '+e[1];
  if(document.activeElement===prev&&Eselected===0)next.focus({preventScroll:true});
  if(document.activeElement===next&&Eselected===EP.length-1)prev.focus({preventScroll:true});
@@ -1043,13 +1095,15 @@ function updateURL(){
 }
 function restore(){
  const h=new URLSearchParams(location.hash.slice(1)), n=Number(h.get('episode')), p=h.get('city')||'';
- if(n>=1&&n<=EP.length){setEpisode(n-1,nodes.has(p)?p:'',true);}
+ if(n>=1&&n<=EP.length){
+  setEpisode(n-1,nodes.has(p)?p:'',true);if(place&&hasImage)centerCity(place);
+ }
  else{setEpisode(0,'',true);}
 }
 window.addEventListener('hashchange',restore);
 $('#dismiss').onclick=()=>{pane.hidden=true;fitTimeline();tickNodes[Eselected].focus({preventScroll:true});};
 window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!modal.open&&!pane.hidden)$('#dismiss').click()});
-$('#reset').onclick=()=>{stopCityMotion();zoom=1;center=[0,0];pane.hidden=true;place='';reflect();updateURL()};
+$('#reset').onclick=()=>{stopCityMotion();zoom=1;center=[0,0];pane.hidden=true;place='';renderPlaceNote();reflect();updateURL()};
 pane.addEventListener('keydown',ev=>{
  if(!['ArrowLeft','ArrowRight'].includes(ev.key)||ev.altKey||ev.ctrlKey||ev.metaKey)return;
  ev.preventDefault();advance(ev.key==='ArrowLeft'?-1:1);

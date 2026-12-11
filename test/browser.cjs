@@ -224,6 +224,8 @@ async function browserChecks() {
     await chart.touchscreen.tap(prior.x+prior.width/2,prior.y+prior.height/2);
     await chart.waitForURL(/#episode=4&city=Wismar/,{timeout:1800});
     assert.equal(await chart.locator('#name').innerText(),episodeCopy,'a reference tap does not jump to another episode');
+    assert.match(await chart.locator('#copy').innerText(),/^Wismar.*Mecklenburg/,'a city tap shows its own description in the card');
+    assert.match(await chart.getByRole('status').filter({hasText:'Wismar'}).textContent(),/Mecklenburg/,'city details are announced without stealing focus');
     assert.equal(await chart.locator('.tick[aria-current]').getAttribute('data-ep'),'4');
     await chart.waitForFunction(()=>{
       const r=document.querySelector('[data-city="Wismar"]').getBoundingClientRect();
@@ -234,13 +236,29 @@ async function browserChecks() {
     await chart.goto(url+'?flat#episode=4&city=Bornholm');
     assert.equal(await chart.locator('#name').innerText(),episodeCopy,'a reference-only city link keeps the episode card');
     assert.equal(await chart.locator('[data-city="Bornholm"]').getAttribute('data-picked'),'true');
+    assert.match(await chart.locator('#copy').innerText(),/^Bornholm.*island/i,'older city links also restore their description');
     await chart.goto(url+'?flat#episode=5');
     assert.equal(await chart.locator('[data-city="Lübeck"] .sigil').count(),0,'guarantor towns are reference dots, not main stops');
     assert.equal(await chart.locator('[data-city="Stockholm"]').getAttribute('data-mark'),'key');
+    assert.match(await chart.locator('#copy').innerText(),/^Seven towns/,'choosing an episode clears the previous city details');
     await chart.getByRole('button',{name:'Episode places'}).tap();
     assert.match(await chart.getByRole('dialog').innerText(),/Guarantor towns[\s\S]*Lübeck/,'supporting towns remain in the dated place list');
+    await chart.getByRole('dialog').getByRole('button',{name:'Lübeck',exact:true}).tap();
+    assert.match(await chart.locator('#copy').innerText(),/^Lübeck.*guarantee.*1395/,'the places list shows the same city details as the pin');
+    assert.equal(await chart.locator('.tick[aria-current]').getAttribute('data-ep'),'5');
+    await chart.setViewportSize({width:320,height:568});
+    await chart.goto(url+'?flat#episode=4&city=Stockholm');
+    assert.match(await chart.locator('#copy').innerText(),/^Stockholm.*Winter 1393–94/,'Stockholm’s note uses the dated relief scene, not the full episode span');
+    assert(await chart.locator('#copy').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'the city note is not clipped at 320px');
+    await chart.waitForFunction(()=>{
+      const pin=document.querySelector('[data-city="Stockholm"]').getBoundingClientRect();
+      const header=document.querySelector('.top').getBoundingClientRect().bottom;
+      const card=document.querySelector('#episode').getBoundingClientRect().top;
+      return Math.abs(pin.x+pin.width/2-innerWidth/2)<2&&Math.abs(pin.y+pin.height/2-(header+card)/2)<3;
+    },undefined,{timeout:2000});
+    if(process.env.SHOTS)await chart.screenshot({path:`${process.env.SHOTS}/stockholm-phone.png`});
     await refs.close();
-    cases.push('Reference cities: smaller marks, full touch targets, no episode jumps; featured heraldry preserved');
+    cases.push('Cities: contextual descriptions, direct links and list taps, no episode jumps; existing marker hierarchy preserved');
 
     for(const mode of ['map-card','card-map','map-timeline','card-only']){
       const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});

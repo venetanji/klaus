@@ -1,6 +1,6 @@
 # Klaus
 
-An interactive chart of the Baltic world of *Klaus*. Follow the eight episodes in the carousel or along the year line. On phones, the card follows a swipe and the year needle follows a finger along the ruler. Numbered seals mark episodes on the linear scale. A two-finger pinch that starts on the chart zooms only the chart, even if the other contact lands on the card or ruler. You can move between episodes without losing the map view; tap a city on the map or in the places panel to center it without changing episodes, or tap Klaus to reset the chart. Major ports use larger amber marks; smaller places use outlined pale-green dots. The selected episode’s stops brighten and may show a faction emblem.
+An interactive chart of the Baltic world of *Klaus*. Follow the eight episodes in the carousel or along the year line. On phones, the card follows a swipe and the year needle follows a finger along the ruler. Numbered seals mark episodes on the linear scale. A two-finger pinch that starts on the chart zooms only the chart, even if the other contact lands on the card or ruler. You can move between episodes without losing the map view; tap a city on the map or in the places panel to center it and read a short description without changing episodes, or tap Klaus to reset the chart. Major ports use larger amber marks; smaller places use outlined pale-green dots. The selected episode’s stops brighten and may show a faction emblem.
 
 ## Preview
 
