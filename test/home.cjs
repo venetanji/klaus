@@ -16,7 +16,7 @@ const chromeArgs = ['--no-sandbox'];
     browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined,args:chromeArgs});
     const mapDocument=await fetch(new URL('map.html',base));
     const atlas=mapDocument.ok ? await mapDocument.text() : '';
-    for (const [width,height] of [[320,568],[390,844],[1440,900]]) {
+    for (const [width,height] of [[320,568],[390,844],[1280,720],[1366,768],[1440,900]]) {
       const context=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600});
       const page=await context.newPage();
       await context.route('https://www.youtube-nocookie.com/**',route=>route.fulfill({contentType:'text/html',body:'<body style="margin:0;background:#100f0c;color:#f4dfb5;display:grid;place-items:center;height:100vh;font:18px Georgia">YouTube player test</body>'}));
@@ -28,12 +28,14 @@ const chromeArgs = ['--no-sandbox'];
       const frame=page.locator('iframe[title="Klaus trailer"]');
       assert(await frame.isVisible(),'Trailer is directly embedded');
       const embed=new URL(await frame.getAttribute('src'));
-      const watch=new URL(await page.getByRole('link',{name:'Watch on YouTube'}).getAttribute('href'));
+      const fallback=page.getByRole('link',{name:'Watch on YouTube'});
+      const watch=new URL(await fallback.getAttribute('href'));
       const config=atlas.match(/id="links">([^<]+)/);
       assert(config,'Map uses the approved film config');
       const trailer=JSON.parse(config[1]).trailer;
       assert.equal(embed.hostname,'www.youtube-nocookie.com');
       assert.equal(embed.pathname,'/embed/'+trailer);
+      assert.equal(watch.origin+watch.pathname,'https://www.youtube.com/watch');
       assert.equal(watch.searchParams.get('v'),trailer);
       assert(!embed.searchParams.has('autoplay'));
       const nav=page.getByRole('navigation',{name:'Explore Klaus'});
@@ -41,13 +43,20 @@ const chromeArgs = ['--no-sandbox'];
       const cast=nav.getByRole('link',{name:'Meet the characters'});
       const rect=await frame.boundingBox();
       assert(rect.width>=200&&rect.height>=200,"Embedded controls fit on narrow phones");
-      for (const control of [map,cast]){
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),height,
+        `Homepage fits at ${width}×${height}`);
+      for (const control of [map,cast,fallback]){
         const box=await control.boundingBox();
-        assert(box.y>=rect.y+rect.height && box.y+box.height<=height,'Both links are visible below the trailer');
+        assert(box.y>=rect.y+rect.height && box.y+box.height<=height,'All links are visible below the trailer');
         assert(box.height>=44 && box.x>=0 && box.x+box.width<=width);
       }
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       if(process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+'/home-'+width+'.png'});
+      await map.focus();
+      for (const control of [cast,fallback]) {
+        await page.keyboard.press('Tab');
+        assert(await control.evaluate(e=>e.matches(':focus-visible') && getComputedStyle(e).outlineStyle!=='none'));
+      }
       await map.click();
       assert.equal(new URL(page.url()).pathname,new URL('map.html',base).pathname);
       assert.equal(await page.locator('.tick').count(),8);
