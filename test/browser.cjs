@@ -422,7 +422,7 @@ async function browserChecks() {
     const film=await fixture.newPage(), html=await fetch(url).then(r=>r.text());
     const origin='https://atlas-test.example';
     let embeds=0, thumbnails=0;
-    await fixture.route(origin+'/**',route=>route.fulfill({contentType:'text/html',body:html.replace(/(id="links">)\{\}/,'$1{"ep3":"M7lc1UVf-VE","ep4":"aaaaaaaaaaa"}')}));
+    await fixture.route(origin+'/**',route=>route.fulfill({contentType:'text/html',body:html.replace(/(id="links">)[^<]*(<\/script>)/,'$1{"ep3":"M7lc1UVf-VE","ep4":"aaaaaaaaaaa"}$2')}));
     await fixture.route('https://i.ytimg.com/**',route=>{
       thumbnails++;
       return route.request().url().includes('aaaaaaaaaaa')?route.abort():route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#945321"/></svg>'});
@@ -430,7 +430,10 @@ async function browserChecks() {
     await fixture.route('https://www.youtube-nocookie.com/**',route=>{
       embeds++; return route.fulfill({contentType:'text/html',body:'<title>Local player substitute</title>'});
     });
-    await film.goto(origin+'/?flat#episode=3');
+    await film.goto(origin+'/?flat#episode=2');
+    assert.equal(await film.locator('#film-pending').innerText(),'Coming soon');
+    assert.equal(await film.locator('#film').isVisible(),false);
+    await film.getByRole('button',{name:'Next episode'}).click();
     await film.locator('#film img').waitFor();
     await film.waitForFunction(()=>document.querySelector('#film img')?.naturalWidth>0);
     assert.equal(embeds,0); assert.equal(thumbnails,1);
