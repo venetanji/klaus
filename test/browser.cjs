@@ -11,6 +11,40 @@ async function browserChecks() {
     args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
   });
   try {
+    for(const mode of ['map-card','card-map','map-timeline','card-only']){
+      const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
+      try{
+        const view=await phone.newPage(), cdp=await phone.newCDPSession(view);
+        await view.goto(url+'?flat#episode=4');
+        await view.waitForFunction(()=>document.documentElement.dataset.renderer==='2D relief');
+        const pane=await view.locator('#episode').boundingBox(), ruler=await view.locator('#timeline').boundingBox();
+        const m=440,c=pane.y+68,t=ruler.y+44, yy={
+          'map-card':[m,c],'card-map':[c,m],'map-timeline':[m,t],'card-only':[c,c]
+        }[mode];
+        const gesture=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y,id])=>({id,x,y}))});
+        await gesture('touchStart',[[154,yy[0],0]]);
+        await gesture('touchStart',[[154,yy[0],0],[220,yy[1],1]]);
+        for(let j=1;j<=5;j++)await gesture('touchMove',[[154-j*18,yy[0],0],[220+j*18,yy[1],1]]);
+        // Lift the left contact first; the remaining contact must not select a slide or year.
+        await gesture('touchEnd',[[310,yy[1],1]]);
+        await gesture('touchEnd',[]);
+        await view.waitForTimeout(100);
+        const state=await view.evaluate(()=>({
+          scale:visualViewport.scale,zoom:+document.documentElement.dataset.zoom,
+          hash:location.hash, active:document.querySelectorAll('[data-scrub=true]').length
+        }));
+        assert.equal(state.scale,1,mode+' must not magnify the page chrome');
+        assert.equal(state.hash,'#episode=4',mode+' must not switch episodes during a pinch');
+        assert.equal(state.active,0,mode+' left a drag active');
+        if(mode==='card-only')assert.equal(state.zoom,1,'two touches on the card do not move the chart');
+        else assert(state.zoom>1.08,mode+' must zoom the chart, not the UI');
+        await view.getByRole('button',{name:'Next episode'}).tap();
+        await view.waitForURL(/#episode=5/);
+        assert.equal(await view.evaluate(()=>visualViewport.scale),1,'the next genuine tap still works');
+      }finally{await phone.close();}
+    }
+    cases.push('Pinch ownership: map/card and map/ruler boundaries, card-only, lift and retap');
+
     const mobile = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,reducedMotion:'reduce'});
     const episode = await mobile.newPage();
     await episode.goto(url+'?flat');
