@@ -401,7 +401,7 @@ footer::before{content:"";position:absolute;inset:-27px -10px -8px;background:li
 
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Compact episode carousel; the map and the linear year ruler stay in view. */
-#episode{width:min(400px,calc(100% - 2.55rem));padding:.7rem .75rem .36rem;touch-action:pan-y pinch-zoom}
+#episode{width:min(400px,calc(100% - 2.55rem));padding:.7rem .75rem .36rem;touch-action:pan-y}
 #episode #dismiss{position:absolute;top:3px;right:3px;margin:0}
 .ep-lead{display:grid;grid-template-columns:clamp(84px,24vw,111px) minmax(0,1fr);gap:.65rem;align-items:center;min-height:59px}
 .ep-head{padding-right:2.25rem}
@@ -426,7 +426,7 @@ footer::before{content:"";position:absolute;inset:-27px -10px -8px;background:li
 #place-extra{font-size:.83rem;flex:none}
 #episode-span{display:none;position:absolute;top:calc(var(--ruler) - 2px);height:5px;min-width:1px;background:#e8bc84b0;box-shadow:0 0 4px #ffcf9261;border-radius:2px;pointer-events:none;z-index:1}
 #timeline[data-range=true] #episode-span{display:block}
-#timeline{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#timeline{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #timeline[data-scrub=true] .tick[aria-current] .yr{color:#fff0c9}
 #dialog-body .place-list{list-style:none;padding:0;margin:.52rem 0 .75rem;display:grid;gap:.56rem}
 .stop-group{border-top:1px solid #a88b5c81;padding-top:.44rem}
@@ -446,7 +446,7 @@ footer::before{content:"";position:absolute;inset:-27px -10px -8px;background:li
 @media(max-height:430px){#episode #copy{-webkit-line-clamp:1}}
 
 /* The marks are chapter seals, not extra years. The needle moves independently. */
-#app{-webkit-tap-highlight-color:transparent}
+#app{-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 #map{touch-action:none}
 #weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #timeline{touch-action:none}
@@ -1066,6 +1066,7 @@ function touchSlide(el,{start,move,finish,cancel,skip,threshold=6}){
  }
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
  el.addEventListener('click',ev=>{if(ev.detail&&performance.now()<blockClickUntil){ev.preventDefault();ev.stopImmediatePropagation();}},true);
+ return ()=>{pointers.clear();abandon();};
 }
 let rulerFrame=null;
 const scrub=clientX=>{
@@ -1076,9 +1077,9 @@ const scrub=clientX=>{
  const i=within>=0 ? within : episodeYears.reduce((best,y,j)=>Math.abs(y-year)<Math.abs(episodeYears[best]-year)?j:best,0);
  if(i!==Eselected||pane.hidden||place)setEpisode(i,'',true);
 };
-touchSlide(ticks,{start:()=>{stopCityMotion();rulerFrame=ticks.getBoundingClientRect();}, move:scrub, finish:(_,x)=>scrub(x), cancel:()=>{rulerFrame=null;}});
+const cancelRulerSlide=touchSlide(ticks,{start:()=>{stopCityMotion();rulerFrame=ticks.getBoundingClientRect();}, move:scrub, finish:(_,x)=>scrub(x), cancel:()=>{rulerFrame=null;}});
 const clearCardPull=()=>{pane.style.removeProperty('--card-shift');pane.style.removeProperty('--card-opacity');};
-touchSlide(pane,{skip:el=>el.closest('button,a'),move:(_,dx)=>{
+const cancelEpisodeSlide=touchSlide(pane,{skip:el=>el.closest('button,a'),move:(_,dx)=>{
  const edge=(dx>0&&Eselected===0)||(dx<0&&Eselected===EP.length-1);
  const shift=dx*(edge?.19:.78);pane.style.setProperty('--card-shift',clamp(shift,-112,112)+'px');
  pane.style.setProperty('--card-opacity',1-Math.min(.48,Math.abs(shift)/220));
@@ -1090,33 +1091,92 @@ touchSlide(pane,{skip:el=>el.closest('button,a'),move:(_,dx)=>{
   for(const part of pane.querySelectorAll('.ep-lead,#copy'))part.animate([{transform:'translateX('+(dir*26)+'px)',opacity:.35},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.16,1,.3,1)'});
  }
 },cancel:clearCardPull});
-const plate=$('#plane');let drag=null,pinch=null,dragged=false,dampenTapUntil=0;const contacts=new Map();
-function startPan(ev){
- if(ev.pointerType==='mouse'&&ev.button!==0)return;
- if(!contacts.size){dragged=false;dampenTapUntil=0;}
- stopCityMotion();contacts.set(ev.pointerId,[ev.clientX,ev.clientY]);
- if(!ev.target.closest('.pin'))scene.setPointerCapture(ev.pointerId);
- drag=[ev.clientX,ev.clientY,...center];
- if(contacts.size===2){const [a,b]=Array.from(contacts.values()),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom,center:[...center],mid};}
+const plate=$('#plane'), app=$('#app');
+const touches=new Map();
+let pinch=null, touchPan=null, pinchSession=false, suppressGestureClick=0, mouseDrag=null;
+const pxy=e=>[e.clientX,e.clientY];
+function capture(id){
+ if(!app.hasPointerCapture(id))app.setPointerCapture(id);
 }
-scene.addEventListener('pointerdown',startPan);
-scene.addEventListener('pointermove',ev=>{
- if(!contacts.has(ev.pointerId))return;
- if(!dragged&&contacts.size===1&&Math.hypot(ev.clientX-drag[0],ev.clientY-drag[1])<4)return;
- dragged=true;if(!scene.hasPointerCapture(ev.pointerId))scene.setPointerCapture(ev.pointerId);
- plate.classList.add('grab');contacts.set(ev.pointerId,[ev.clientX,ev.clientY]);
- if(pinch&&contacts.size===2){const [a,b]=Array.from(contacts.values()),p=ground(...pinch.mid,pinch.z);zoom=clamp(pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/Math.max(18,pinch.d),MIN_ZOOM,MAX_ZOOM);const q=ground((a[0]+b[0])/2,(a[1]+b[1])/2,zoom);center=[pinch.center[0]+p[0]-q[0],pinch.center[1]+p[1]-q[1]];bounded();}
- else if(drag){const p=ground(drag[0],drag[1],zoom),q=ground(ev.clientX,ev.clientY,zoom);center=[drag[2]+p[0]-q[0],drag[3]+p[1]-q[1]];bounded();}
- renderSoon();
-});
-scene.addEventListener('click',ev=>{
- if(ev.detail&&performance.now()<dampenTapUntil){ev.preventDefault();ev.stopImmediatePropagation();}
+function panFrom(drag,at){
+ const a=ground(...drag.at,zoom), b=ground(...at,zoom);
+ center=drag.center.map((v,i)=>v+a[i]-b[i]);bounded();renderSoon();
+}
+function pinchFrame(){
+ const [a,b]=Array.from(touches.values(),v=>v.at);
+ if(!a||!b)return null;
+ return {d:Math.hypot(a[0]-b[0],a[1]-b[1]),mid:[(a[0]+b[0])/2,(a[1]+b[1])/2]};
+}
+function startPinch(){
+ const frame=pinchFrame();
+ pinch=frame&&Array.from(touches.values()).some(v=>v.map)?{...frame,z:zoom,center:[...center]}:null;
+}
+// A map/card or map/ruler pinch is one gesture, not two sibling drags.
+app.addEventListener('pointerdown',e=>{
+ if(!touches.size)suppressGestureClick=0;
+ if(e.pointerType!=='touch'||modal.open)return;
+ const at=pxy(e),map=scene.contains(e.target);
+ touches.set(e.pointerId,{at,map});
+ if(touches.size===1){
+  pinchSession=false;touchPan=map?{at,center:[...center],moved:false}:null;
+  if(map)stopCityMotion();
+  return;
+ }
+ pinchSession=true;touchPan=null;stopCityMotion();
+ cancelRulerSlide();cancelEpisodeSlide();startPinch();
+ for(const id of touches.keys())capture(id);
+ e.stopPropagation();
 },true);
-for(const t of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(t,e=>{
- if(!contacts.has(e.pointerId)||(t==='lostpointercapture'&&e.target!==scene))return;
- if(dragged)dampenTapUntil=performance.now()+320;
- contacts.delete(e.pointerId);pinch=null;if(contacts.size){const [v]=contacts.values();drag=[...v,...center]}
- else{drag=null;plate.classList.remove('grab')}
+app.addEventListener('pointermove',e=>{
+ const point=touches.get(e.pointerId);
+ if(!point)return;
+ point.at=pxy(e);
+ if(pinchSession){
+  const frame=pinch&&pinchFrame();
+  if(frame){
+   const anchor=ground(...pinch.mid,pinch.z);
+   zoom=clamp(pinch.z*frame.d/Math.max(18,pinch.d),MIN_ZOOM,MAX_ZOOM);
+   const at=ground(...frame.mid,zoom);center=pinch.center.map((v,i)=>v+anchor[i]-at[i]);
+   bounded();renderSoon();
+  }else if(touchPan){panFrom(touchPan,point.at);}
+  e.stopPropagation();return;
+ }
+ if(!touchPan||(!touchPan.moved&&Math.hypot(point.at[0]-touchPan.at[0],point.at[1]-touchPan.at[1])<4))return;
+ touchPan.moved=true;capture(e.pointerId);panFrom(touchPan,point.at);
+},true);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])app.addEventListener(type,e=>{
+ if(!touches.has(e.pointerId)||(type==='lostpointercapture'&&e.target!==app))return;
+ touches.delete(e.pointerId);
+ if(pinchSession){
+  if(touches.size>1){startPinch();}
+  else{pinch=null;const [left]=touches.values();touchPan=left?.map?{at:left.at,center:[...center],moved:true}:null;}
+  if(!touches.size){pinchSession=false;suppressGestureClick=performance.now()+320;}
+  e.stopPropagation();
+ }else{
+  if(touchPan?.moved)suppressGestureClick=performance.now()+320;
+  touchPan=null;
+ }
+},true);
+app.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<suppressGestureClick){e.preventDefault();e.stopImmediatePropagation();}
+},true);
+scene.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||(e.pointerType==='mouse'&&e.button!==0))return;
+ stopCityMotion();mouseDrag={id:e.pointerId,at:pxy(e),center:[...center],moved:false};
+ if(!e.target.closest('.pin'))scene.setPointerCapture(e.pointerId);
+});
+scene.addEventListener('pointermove',e=>{
+ if(mouseDrag?.id!==e.pointerId)return;
+ const at=pxy(e);
+ if(!mouseDrag.moved&&Math.hypot(at[0]-mouseDrag.at[0],at[1]-mouseDrag.at[1])<4)return;
+ mouseDrag.moved=true;plate.classList.add('grab');
+ if(!scene.hasPointerCapture(e.pointerId))scene.setPointerCapture(e.pointerId);
+ panFrom(mouseDrag,at);
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(type,e=>{
+ if(mouseDrag?.id!==e.pointerId||(type==='lostpointercapture'&&e.target!==scene))return;
+ if(mouseDrag.moved)suppressGestureClick=performance.now()+320;
+ mouseDrag=null;plate.classList.remove('grab');
 });
 plate.addEventListener('wheel',ev=>{ev.preventDefault();zoomTo(zoom*Math.exp(-ev.deltaY*(ev.deltaMode===1?.021:.0014)),ev.clientX,ev.clientY)},{passive:false});
 plate.addEventListener('dblclick',ev=>zoomTo(zoom*1.45,ev.clientX,ev.clientY));
