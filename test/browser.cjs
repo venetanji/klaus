@@ -27,6 +27,48 @@ async function browserChecks() {
     await compact.close();
     cases.push('Ruler: episode seals above the nearby dates on both lanes');
 
+    const refs=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    const chart=await refs.newPage();
+    await chart.goto(url+'?flat#episode=4');
+    await chart.waitForFunction(()=>document.documentElement.dataset.renderer==='2D relief');
+    const visby=chart.locator('[data-city="Visby"]');
+    const wismar=chart.locator('[data-city="Wismar"]');
+    assert.equal(await visby.locator('.sigil').count(),1,'Visby still carries its Brotherhood pennant');
+    assert.equal(await visby.getAttribute('data-mark'),'flag');
+    assert.equal(await wismar.locator('.sigil').count(),0,'a reference city has a small dot, not a faction emblem');
+    const refStyle=await wismar.evaluate(el=>({
+      mark:parseFloat(getComputedStyle(el,'::before').width),
+      tap:el.getBoundingClientRect().width,
+      animation:getComputedStyle(el,'::before').animationName
+    }));
+    assert(refStyle.mark>=3&&refStyle.mark<=5,'reference dots should stay visibly smaller than the episode marks');
+    assert(refStyle.tap>=44,'a small dot still has a full-size touch target');
+    assert.equal(refStyle.animation,'none');
+    const episodeCopy=await chart.locator('#name').innerText();
+    const refCard=await chart.locator('#episode').boundingBox();
+    const prior=await wismar.boundingBox();
+    assert(prior&&prior.y+prior.height/2<refCard.y,'Wismar should be directly tappable in the overview');
+    await chart.touchscreen.tap(prior.x+prior.width/2,prior.y+prior.height/2);
+    await chart.waitForURL(/#episode=4&city=Wismar/,{timeout:1800});
+    assert.equal(await chart.locator('#name').innerText(),episodeCopy,'a reference tap does not jump to another episode');
+    assert.equal(await chart.locator('.tick[aria-current]').getAttribute('data-ep'),'4');
+    await chart.waitForFunction(()=>{
+      const r=document.querySelector('[data-city="Wismar"]').getBoundingClientRect();
+      const top=document.querySelector('.top').getBoundingClientRect().bottom;
+      const bottom=document.querySelector('#episode').getBoundingClientRect().top;
+      return Math.abs(r.x+r.width/2-innerWidth/2)<2&&Math.abs(r.y+r.height/2-(top+bottom)/2)<3;
+    });
+    await chart.goto(url+'?flat#episode=4&city=Bornholm');
+    assert.equal(await chart.locator('#name').innerText(),episodeCopy,'a reference-only city link keeps the episode card');
+    assert.equal(await chart.locator('[data-city="Bornholm"]').getAttribute('data-picked'),'true');
+    await chart.goto(url+'?flat#episode=5');
+    assert.equal(await chart.locator('[data-city="Lübeck"] .sigil').count(),0,'guarantor towns are reference dots, not main stops');
+    assert.equal(await chart.locator('[data-city="Stockholm"]').getAttribute('data-mark'),'key');
+    await chart.getByRole('button',{name:'Episode places'}).tap();
+    assert.match(await chart.getByRole('dialog').innerText(),/Guarantor towns[\s\S]*Lübeck/,'supporting towns remain in the dated place list');
+    await refs.close();
+    cases.push('Reference cities: smaller marks, full touch targets, no episode jumps; featured heraldry preserved');
+
     for(const mode of ['map-card','card-map','map-timeline','card-only']){
       const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
       try{
@@ -124,6 +166,7 @@ async function browserChecks() {
     cases.push('Carousel: swipe and arrows, dated city picks, prologue, timeline and URL sync');
     const pan = await browser.newPage({viewport:{width:1200,height:800}});
     await pan.goto(url+'?flat#episode=3');
+    await pan.waitForFunction(()=>document.documentElement.dataset.renderer==='2D relief');
     const stockholm=pan.locator('[data-city="Stockholm"]');
     await stockholm.waitFor();
     const original=await stockholm.boundingBox();
@@ -137,7 +180,9 @@ async function browserChecks() {
     await pan.waitForFunction(()=>{
       const r=document.querySelector('[data-city="Stockholm"]').getBoundingClientRect();
       return Math.hypot(r.x+r.width/2-600,r.y+r.height/2-400)<2;
-    },undefined,{timeout:3000});
+    },undefined,{timeout:3000}).catch(async error=>{
+      console.error('center state:',pan.url(),await stockholm.boundingBox(),await pan.locator('html').getAttribute('data-zoom'));throw error;
+    });
     await pan.mouse.move(600,230);await pan.mouse.wheel(0,-590);
     await pan.waitForFunction(()=>Number(document.documentElement.dataset.zoom)>1.4);
     const zoomKept=await pan.locator('html').getAttribute('data-zoom');
