@@ -69,7 +69,9 @@
         "He knows what an empty pay packet means to a household ashore. He judges a voyage by what the crew can bring home."
       ],
       "atlasKey": "hinrik",
-      "thumbnail": "images/hinrik-face.webp"
+      "thumbnail": "images/hinrik-face.webp",
+      "image": "images/hinrik.webp",
+      "imageAlt": "Hinrik Voss hauls a rope on the deck of a cog."
     },
     {
       "id": "person.elin-stockholm",
