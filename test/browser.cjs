@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {spawn} = require('node:child_process');
 const {chromium} = require('playwright');
 const {characters} = require('../cast/characters.json');
-const url = process.argv[2] || 'http://127.0.0.1:8765/';
+const url = new URL('map.html', process.argv[2] || 'http://127.0.0.1:8765/').href;
 const widthCases = [[730,698],[390,844],[320,568],[844,390],[1440,900]];
 const cases = [];
 async function castChecks(browser) {

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - index.html
+      - map.html
       - cast/**
       - scripts/build-cast.mjs
       - .github/workflows/pages.yml
