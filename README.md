@@ -1,6 +1,6 @@
 # Klaus
 
-An interactive chart of the Baltic world of *Klaus*. Follow the eight episodes in the carousel or along the year line. On phones, swipe the card or slide a finger along the ruler. Tap a city on the map or in the episode’s places panel to bring it into view.
+An interactive chart of the Baltic world of *Klaus*. Follow the eight episodes in the carousel or along the year line. On phones, the card follows a swipe and the year needle follows a finger along the ruler. Numbered seals mark episodes on the linear scale. You can move between episodes without losing the map view; tap a city on the map or in the places panel to bring it into view, or tap Klaus to reset the chart.
 
 ## Preview
 
@@ -20,6 +20,8 @@ The repository is ready for static GitHub Pages hosting: select **Settings → P
 - [Mapzen/Tilezen elevation](https://registry.opendata.aws/terrain-tiles/) ([attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)); relief is vertically exaggerated.
 - Tick positions are proportional to years from 1386 to circa 1400. Episodes covering a span sit at its first year; the selected span is highlighted without moving the ticks. The places panel lists dated stops, including the 1376 Hamburg prologue (outside the main ruler). Close phone ticks alternate sides of the same line rather than moving off their dates.
 
+Land colors and flurries are dramatic atmosphere, not a historical weather reconstruction. Sea glints follow the chart’s water. Reduce Motion keeps the seasonal colors without the ambient motion.
+
 ## Browser check
 
-Install Playwright and Chromium (`npm install --no-save playwright && npx playwright install chromium`), then run `node test/browser.cjs`. The test checks the 2D and WebGL renderers, pan/zoom limits, city centering, the swipeable carousel and ruler, year positions, and all eight cards at desktop, square, and phone sizes. Thumbnail loading and player setup use local substitutes; test approved videos separately from a signed-out HTTPS browser.
+Install Playwright and Chromium (`npm install --no-save playwright && npx playwright install chromium`), then run `node test/browser.cjs`. The test checks the 2D and WebGL renderers, pan/zoom limits, city centering, the swipeable carousel and ruler, year positions, the sea and seasonal effects, reduced motion, and all eight cards at desktop, square, and phone sizes. Thumbnail loading and player setup use local substitutes; test approved videos separately from a signed-out HTTPS browser.

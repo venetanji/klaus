@@ -15,6 +15,15 @@ async function browserChecks() {
     const episode = await mobile.newPage();
     await episode.goto(url+'?flat');
     await episode.getByRole('region',{name:'Episode carousel'}).waitFor();
+    const flash=await episode.locator('.tick').first().evaluate(el=>getComputedStyle(el).webkitTapHighlightColor);
+    assert.equal(flash,'rgba(0, 0, 0, 0)','touch controls must not paint a browser tap overlay');
+    const badges=episode.locator('.tick .episode-no');
+    assert.equal(await badges.count(),8);
+    for(let i=0;i<8;i++)assert(await badges.nth(i).isVisible(),'all episode numbers remain visible');
+    await episode.locator('.tick').first().focus();
+    await episode.keyboard.press('Tab');
+    assert.notEqual(await episode.locator(':focus-visible').evaluate(el=>getComputedStyle(el).outlineStyle),'none');
+
     assert.match(await episode.locator('#date').innerText(),/Episode 01/);
     await episode.getByRole('button',{name:'Next episode'}).click();
     await episode.getByRole('button',{name:'Next episode'}).click();
@@ -40,16 +49,23 @@ async function browserChecks() {
     const cdp=await mobile.newCDPSession(episode);
     const card=await episode.locator('#copy').boundingBox();
     const swipe=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:[{x,y:card.y+card.height/2}]});
-    await swipe('touchStart',card.x+card.width-12); await swipe('touchMove',card.x+34); await swipe('touchEnd');
+    await swipe('touchStart',card.x+card.width-12); await swipe('touchMove',card.x+34);
+    assert.match(await episode.locator('#episode .ep-lead').evaluate(el=>getComputedStyle(el).transform),/matrix.*-\d+/,'card content follows the finger before release');
+    await swipe('touchEnd');
     assert.match(await episode.locator('#date').innerText(),/Episode 04/);
     assert.equal(await episode.locator('.tick[aria-current]').getAttribute('data-ep'),'4');
     const ruler=await episode.locator("#timeline").boundingBox();
     const at=async (i)=>{const t=await episode.locator(".tick").nth(i).boundingBox();return t.x+t.width/2};
     const drag=(type,x)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:x===undefined?[]:[{x,y:ruler.y+ruler.height/2}]});
-    await drag("touchStart",await at(3)); await drag("touchMove",await at(5));
-    assert.equal(await episode.locator(".tick[aria-current]").getAttribute("data-ep"),"6","drag previews the episode under the finger before release");
+    await drag("touchStart",await at(3));
+    const mid=(await at(4)+await at(5))/2-4;
+    await drag("touchMove",mid);
+    const needle=await episode.locator('#ruler-needle').boundingBox();
+    assert(Math.abs(needle.x+needle.width/2-mid)<2,'year needle follows the exact touch, not only episode steps');
+    await drag("touchMove",await at(5));
+    await episode.waitForFunction(()=>document.querySelector(".tick[aria-current]")?.dataset.ep==="6",{}, {timeout:1600});
     await drag("touchMove",await at(7)); await drag("touchEnd");
-    assert.match(episode.url(),/#episode=8/);
+    await episode.waitForURL(/#episode=8/);
     assert.equal(await episode.getByRole('button',{name:/Play episode/}).count(),0);
     await episode.goto(url+'?flat#episode=1');
     await episode.getByRole('button',{name:'Episode places'}).click();
@@ -72,8 +88,49 @@ async function browserChecks() {
       const r=document.querySelector('[data-city="Stockholm"]').getBoundingClientRect();
       return Math.hypot(r.x+r.width/2-600,r.y+r.height/2-400)<2;
     },undefined,{timeout:3000});
+    await pan.mouse.move(600,230);await pan.mouse.wheel(0,-590);
+    await pan.waitForFunction(()=>Number(document.documentElement.dataset.zoom)>1.4);
+    const zoomKept=await pan.locator('html').getAttribute('data-zoom');
+    await pan.locator('.tick').nth(3).click();
+    assert.equal(await pan.locator('html').getAttribute('data-zoom'),zoomKept,'jumping episodes leaves the map camera alone');
+    await pan.locator('.tick').nth(2).click();
+    await pan.getByRole('button',{name:'Episode places'}).click();
+    await pan.getByRole('dialog').getByRole('button',{name:'Stockholm',exact:true}).click();
+    await pan.waitForFunction(()=>{
+      const r=document.querySelector('[data-city="Stockholm"]').getBoundingClientRect();
+      return Math.hypot(r.x+r.width/2-600,r.y+r.height/2-400)<2;
+    },undefined,{timeout:2000});
+    const pin=await stockholm.boundingBox(), pinURL=pan.url();
+    await pan.mouse.move(pin.x+pin.width/2,pin.y+pin.height/2);
+    await pan.mouse.down();await pan.mouse.move(pin.x+pin.width/2-61,pin.y+pin.height/2-24,{steps:4});await pan.mouse.up();
+    await pan.waitForFunction(before=>Math.abs(document.querySelector('[data-city="Stockholm"]').getBoundingClientRect().x-before)>20,pin.x,{timeout:1500});
+    assert.equal(pan.url(),pinURL,'dragging from a pin pans without opening that city');
+
     await pan.close();
     cases.push('City pins: animated desktop centering and unobscured phone placement');
+
+    const weather=await browser.newPage({viewport:{width:730,height:698},reducedMotion:'no-preference'});
+    await weather.goto(url+'?flat#episode=4');
+    await weather.waitForFunction(()=>document.documentElement.dataset.season==='winter',{},{timeout:2000});
+    const sample=()=>weather.locator('#weather').evaluate(c=>c.toDataURL());
+    await weather.waitForTimeout(150);
+    const flakes=await sample();await weather.waitForTimeout(180);
+    assert.notEqual(await sample(),flakes,'weather changes without terrain input');
+    await weather.emulateMedia({reducedMotion:'reduce'});
+    await weather.waitForTimeout(120);
+    const still=await sample();await weather.waitForTimeout(150);
+    assert.equal(await sample(),still,'reduced motion stops ambient frames');
+    const landPixel=()=>weather.locator('#flat').evaluate(c=>Array.from(c.getContext('2d').getImageData(c.width*.54,c.height*.34,1,1).data));
+    const win=await landPixel();
+    await weather.locator('.tick').first().click();
+    assert.equal(await weather.locator('html').getAttribute('data-season'),'autumn');
+    await weather.waitForFunction(win=>{
+      const c=document.querySelector('#flat');
+      return Array.from(c.getContext('2d').getImageData(c.width*.54,c.height*.34,1,1).data).some((v,i)=>v!==win[i]);
+    },win,{timeout:1600});
+    assert.equal(await sample(),still,'the waves remain still across seasonal palette changes');
+    await weather.close();
+    cases.push('Sea and snow animate independently; reduced motion freezes the atmosphere');
 
     const fixture = await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
     const film=await fixture.newPage(), html=await fetch(url).then(r=>r.text());
