@@ -10,8 +10,7 @@ async function castChecks(browser) {
   const principals=characters.filter(c=>c.tier==='principal'&&c.image);
   const supporting=characters.filter(c=>c.tier==='supporting'&&(c.thumbnail||c.image));
   const cast=new URL('cast/index.html',url).href;
-  const others=new URL('cast/other-characters/index.html',url).href;
-  const context=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
+  const context=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   try {
     const page=await context.newPage();
     const errors=[];
@@ -24,46 +23,50 @@ async function castChecks(browser) {
     await page.getByRole('link',{name:'Cast',exact:true}).click();
     assert.equal(page.url(),cast);
     const fit=()=>page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth);
-    assert(await fit(),'cast directory fits a 320px viewport');
-    assert.equal(await page.locator('.cast-card').count(),principals.length);
-    assert.equal(await page.locator('.support-list li').count(),0,'the main directory keeps supporting characters separate');
-    const otherLink=page.getByRole('link',{name:'Other characters',exact:true});
-    assert.equal(await otherLink.count(),1,'a single Other characters link is shown');
+    assert(await fit(),'cast fits a 320px viewport');
+    const index=page.getByRole('navigation',{name:'Jump to a character'});
+    assert.equal(await index.getByRole('link').count(),principals.length+1);
+    await page.evaluate(()=>{window.castNavigationSentinel=true});
     for (const c of principals) {
-      const link=page.getByRole('link',{name:c.name,exact:true});
-      assert.equal(await link.getAttribute('href'),c.slug+'/index.html');
-      await link.click();
-      assert.equal(await page.locator('h1').textContent(),c.name);
-      assert(await fit(),c.name+' profile fits a 320px viewport');
-      const image=page.locator('.profile .cast-image');
+      const link=index.getByRole('link',{name:c.name,exact:true});
+      const size=await link.boundingBox();
+      assert(size.width>=44&&size.height>=44,c.name+' has a full touch target');
+      if(c.thumbnail)assert.equal(await link.locator('img').getAttribute('src'),c.thumbnail);
+      await link.tap();
+      assert.equal(page.url(),cast+'#'+c.slug);
+      assert(await page.evaluate(()=>window.castNavigationSentinel),'portrait navigation does not load another document');
+      const profile=page.locator(':target');
+      assert.equal(await profile.getByRole('heading',{level:2}).textContent(),c.name);
+      assert(await profile.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.portrait-index').getBoundingClientRect().bottom-1),'the pinned portraits do not cover the profile');
+      const image=profile.locator('img');
       assert.equal(await image.count(),c.image?1:0);
       if(c.image){
         assert.equal(await image.getAttribute('alt'),c.imageAlt);
         assert(await image.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
       }
-      await page.getByRole('link',{name:'All characters'}).click();
     }
-    await otherLink.click();
-    assert.equal(page.url(),others);
-    assert.equal(await page.getByRole('heading',{level:1}).textContent(),'Other characters');
-    assert(await fit(),'other characters fit a 320px viewport');
+    await index.getByRole('link',{name:'Other characters',exact:true}).tap();
+    assert.equal(page.url(),cast+'#other-characters');
     assert.equal(await page.locator('.support-list li').count(),supporting.length);
     for (const c of supporting) {
       const entry=page.locator('#'+c.slug);
-      assert.equal(await entry.locator('h3').textContent(),c.name);
+      assert.equal(await entry.locator('h4').textContent(),c.name);
       assert.equal(await entry.locator('.support-hook').textContent(),c.hook);
-      assert.equal(await entry.getByRole('link').count(),0);
-      assert(await entry.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
     }
-    await page.getByRole('link',{name:'Main cast',exact:true}).click();
-    assert.equal(page.url(),cast);
+    assert.equal(await page.locator('#maren').count(),0,'profiles without approved images remain unpublished');
+    await page.goto(cast+'#evert');
+    assert.equal(await page.locator(':target h4').textContent(),'Evert Bode');
+    assert(await page.locator(':target').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.portrait-index').getBoundingClientRect().bottom-1),'direct links land below the portraits');
+    assert(await fit(),'supporting cast fits on phones');
     await page.setViewportSize({width:1440,height:900});
-    assert(await fit(),'cast directory fits a desktop viewport');
-    if(principals.length>=4){
-      const firstRow=await page.locator('.cast-card:not(.featured)').evaluateAll(cards=>cards.filter(card=>card.offsetTop===cards[0].offsetTop).length);
-      assert.equal(firstRow,3,'first row after the featured profile uses three columns');
+    await page.goto(cast);
+    assert(await fit(),'cast fits a desktop viewport');
+    assert.equal(await index.getByRole('link').count(),10);
+    if(process.env.SHOTS){
+      await page.screenshot({path:`${process.env.SHOTS}/cast-desktop.png`});
+      await page.setViewportSize({width:390,height:844});
+      await page.screenshot({path:`${process.env.SHOTS}/cast-phone.png`});
     }
-
     const atlas=await context.newPage();
     atlas.on('pageerror',error=>errors.push(error.message));
     await atlas.addInitScript(()=>{
@@ -73,6 +76,17 @@ async function castChecks(browser) {
       sessionStorage.setItem('cast-test-seeded','true');
     });
     await atlas.goto(url+'?flat#episode=4');
+    const inline=atlas.getByRole('navigation',{name:'Cast in this episode'});
+    assert.equal(await inline.getByRole('link').count(),2,'approved portraits are visible without opening the places panel');
+    assert.equal(await inline.getByRole('button',{name:'Maren'}).count(),1,'an imported local portrait has no public profile link');
+    const inlineKlaus=inline.getByRole('link',{name:'Klaus Störtebeker'});
+    const inlineBox=await inlineKlaus.boundingBox();
+    assert(inlineBox.width>=44&&inlineBox.height>=44,'inline portrait is comfortably tappable');
+    await inlineKlaus.tap();
+    await atlas.waitForURL(cast+'#klaus');
+    assert.equal(await atlas.locator(':target h2').textContent(),'Klaus Störtebeker');
+    await atlas.goBack();
+    assert.match(atlas.url(),/#episode=4$/,'Back restores the map episode');
     await atlas.getByRole('button',{name:'Episode places'}).click();
     const klaus=characters.find(c=>c.slug==='klaus');
     if(klaus.thumbnail){
@@ -90,19 +104,26 @@ async function castChecks(browser) {
       return saved.maren&&!saved.hanne;
     }),'legacy portrait is stored under the current name');
     await atlas.getByRole('button',{name:'Edit portraits'}).click();
-    await atlas.getByRole('button',{name:'Maren'}).click();
+    await atlas.getByRole('dialog').getByRole('button',{name:'Maren'}).click();
     await atlas.getByRole('button',{name:'Remove portrait'}).click();
     assert.equal(await atlas.getByRole('status').filter({hasText:'Portrait removed.'}).count(),1);
     await atlas.getByRole('button',{name:'Close panel'}).click();
     await atlas.getByRole('button',{name:'Episode places'}).click();
-    assert.match(await atlas.locator('#cast [data-character="klaus"]').getAttribute('href'),/klaus\/index\.html$/);
+    assert.equal(await atlas.locator('#cast [data-character="klaus"]').getAttribute('href'),'cast/index.html#klaus');
     assert.equal(await pilot.count(),0,'the default atlas omits characters without a portrait');
-    const direct=await atlas.goto(new URL('cast/other-characters/#erik-of-mecklenburg',url).href);
-    assert.equal(direct.status(),200);
-    assert.equal(await atlas.locator(':target h3').textContent(),'Erik of Mecklenburg');
+    await atlas.getByRole('button',{name:'Close panel'}).click();
+    await atlas.goto(url+'?flat#episode=5');
+    await atlas.getByRole('navigation',{name:'Cast in this episode'}).getByRole('link',{name:'Erik of Mecklenburg'}).tap();
+    await atlas.waitForURL(cast+'#erik-of-mecklenburg');
+    assert.equal(await atlas.locator(':target h4').textContent(),'Erik of Mecklenburg');
+    for(const [old,slug] of [['cast/klaus/','klaus'],['cast/other-characters/#erik-of-mecklenburg','erik-of-mecklenburg']]){
+      await atlas.goto(new URL(old,url).href);
+      await atlas.waitForURL(new URL(`cast/index.html#${slug}`,url).href);
+      assert.equal(await atlas.locator(':target').count(),1,`${old} preserves its bookmark`);
+    }
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
-  cases.push('Cast: mobile and desktop layouts, principal profiles, a shared Other characters page, atlas links and portrait migration');
+  cases.push('Cast: single-page portrait jumps, supporting entries, old bookmarks, atlas links and portrait migration');
 }
 async function browserChecks() {
   const browser = await chromium.launch({
@@ -141,7 +162,16 @@ async function browserChecks() {
       tap:el.getBoundingClientRect().width,
       animation:getComputedStyle(el,'::before').animationName
     }));
-    assert(refStyle.mark>=3&&refStyle.mark<=5,'reference dots should stay visibly smaller than the episode marks');
+    const cityStyle=name=>chart.locator(`[data-city="${name}"]`).evaluate(el=>{
+      const s=getComputedStyle(el,'::before');
+      return {size:parseFloat(s.width),fill:s.backgroundColor,outline:s.borderTopWidth,tap:el.getBoundingClientRect().width};
+    });
+    const major=await cityStyle('Stockholm'), minor=await cityStyle('Bornholm'), inactiveMajor=await cityStyle('Copenhagen');
+    assert(major.size>minor.size+4 && inactiveMajor.size>minor.size+2,'city hierarchy is visible even outside the active episode');
+    assert.notEqual(major.fill,minor.fill,'major and minor cities use distinct colors');
+    assert(major.outline!=='0px'&&minor.outline!=='0px','both kinds of marker have an ink outline');
+    assert(minor.tap>=44,'minor cities keep a full touch target');
+    assert(refStyle.mark<major.size,'reference stops do not compete with the main cities');
     assert(refStyle.tap>=44,'a small dot still has a full-size touch target');
     assert.equal(refStyle.animation,'none');
     const episodeCopy=await chart.locator('#name').innerText();

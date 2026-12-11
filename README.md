@@ -1,6 +1,6 @@
 # Klaus
 
-An interactive chart of the Baltic world of *Klaus*. Follow the eight episodes in the carousel or along the year line. On phones, the card follows a swipe and the year needle follows a finger along the ruler. Numbered seals mark episodes on the linear scale. A two-finger pinch that starts on the chart zooms only the chart, even if the other contact lands on the card or ruler. You can move between episodes without losing the map view; tap a city on the map or in the places panel to center it without changing episodes, or tap Klaus to reset the chart. Reference places are small dots; the selected episode’s stops carry the brighter marks.
+An interactive chart of the Baltic world of *Klaus*. Follow the eight episodes in the carousel or along the year line. On phones, the card follows a swipe and the year needle follows a finger along the ruler. Numbered seals mark episodes on the linear scale. A two-finger pinch that starts on the chart zooms only the chart, even if the other contact lands on the card or ruler. You can move between episodes without losing the map view; tap a city on the map or in the places panel to center it without changing episodes, or tap Klaus to reset the chart. Major ports use larger amber marks; smaller places use outlined pale-green dots. The selected episode’s stops brighten and may show a faction emblem.
 
 ## Preview
 
@@ -8,9 +8,9 @@ Open `index.html` in a browser. For local HTTP testing, run `python3 -m http.ser
 
 ## Cast profiles
 
-The **Cast** link opens the character directory. Main characters each have a profile. **Other characters** opens one page of shorter entries grouped by the crew, the quays and the courts. Episode portraits link to a full profile or directly to the relevant entry on that page. **Edit portraits** in an episode’s places panel saves custom atlas portraits in the current browser. The public cast pages use the approved images in `cast/images/`.
+The **Cast** link opens one scrollable cast page. Tap a portrait in the index to jump to a main character; supporting characters have shorter entries below, linked from **Other characters**. The portraits on the atlas for the selected episode and in **Episode places** link directly to the matching entry. Old profile URLs still work as bookmarks. **Edit portraits** in the places panel only changes your own atlas; the public cast uses the approved images.
 
-Update the audience copy, principal/supporting tier and approved image paths in `cast/characters.json`. Keep character IDs aligned with the production project. Use `images/<slug>.webp` for the profile image and describe its visible action in the alt text. Use `images/<slug>-face.webp` for the 256 × 256 face thumbnail used in the atlas. A character without an approved image remains readable as a text entry. Run `node scripts/build-cast.mjs` to regenerate the checked-in pages, licensed fonts and atlas links, then `node scripts/build-cast.mjs --check` to verify them. If a former principal moves to the supporting cast, remove that character’s old generated directory before checking.
+Update the audience copy, principal/supporting tier and approved image paths in `cast/characters.json`. Keep character IDs aligned with the production project. Use `images/<slug>.webp` for a profile image with descriptive alt text, and `images/<slug>-face.webp` for the 256 × 256 face thumbnail. Characters without approved portraits remain out of the public cast page. Run `node scripts/build-cast.mjs` to regenerate the cast page, legacy links, licensed fonts and atlas links, then `node scripts/build-cast.mjs --check` to verify them.
 
 ## Add the films
 
