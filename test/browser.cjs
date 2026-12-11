@@ -10,18 +10,25 @@ async function castChecks(browser) {
   const principals=characters.filter(c=>c.tier==='principal');
   const supporting=characters.filter(c=>c.tier==='supporting');
   const cast=new URL('cast/index.html',url).href;
+  const others=new URL('cast/other-characters/index.html',url).href;
   const context=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
   try {
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(url+'?flat#episode=4');
+    for(const control of ['.logo','#marks','#info','.cast-nav','#trailer']){
+      const box=await page.locator(control).boundingBox();
+      assert(box&&box.x>=0&&box.x+box.width<=320,control+' remains fully visible at 320px');
+    }
     await page.getByRole('link',{name:'Cast',exact:true}).click();
     assert.equal(page.url(),cast);
     const fit=()=>page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth);
     assert(await fit(),'cast directory fits a 320px viewport');
     assert.equal(await page.locator('.cast-card').count(),principals.length);
-    assert.equal(await page.locator('.support-list li').count(),supporting.length);
+    assert.equal(await page.locator('.support-list li').count(),0,'the main directory keeps supporting characters separate');
+    const otherLink=page.getByRole('link',{name:'Other characters',exact:true});
+    assert.equal(await otherLink.count(),1,'a single Other characters link is shown');
     for (const c of principals) {
       const link=page.getByRole('link',{name:c.name,exact:true});
       assert.equal(await link.getAttribute('href'),c.slug+'/index.html');
@@ -36,7 +43,19 @@ async function castChecks(browser) {
       }
       await page.getByRole('link',{name:'All characters'}).click();
     }
-    for (const c of supporting) assert.equal(await page.locator('#'+c.slug+' h4').textContent(),c.name);
+    await otherLink.click();
+    assert.equal(page.url(),others);
+    assert.equal(await page.getByRole('heading',{level:1}).textContent(),'Other characters');
+    assert(await fit(),'other characters fit a 320px viewport');
+    assert.equal(await page.locator('.support-list li').count(),supporting.length);
+    for (const c of supporting) {
+      const entry=page.locator('#'+c.slug);
+      assert.equal(await entry.locator('h3').textContent(),c.name);
+      assert.equal(await entry.locator('.support-hook').textContent(),c.hook);
+      assert.equal(await entry.getByRole('link').count(),0);
+    }
+    await page.getByRole('link',{name:'Main cast',exact:true}).click();
+    assert.equal(page.url(),cast);
     await page.setViewportSize({width:1440,height:900});
     assert(await fit(),'cast directory fits a desktop viewport');
     if(principals.length>=4){
@@ -77,11 +96,14 @@ async function castChecks(browser) {
     await atlas.getByRole('button',{name:'Episode places'}).click();
     assert.match(await atlas.locator('#cast [data-character="klaus"]').getAttribute('href'),/klaus\/index\.html$/);
     await pilot.click();
-    assert.equal(atlas.url(),cast+'#maren');
-    assert.equal(await atlas.locator(':target h4').textContent(),'Maren');
+    assert.equal(atlas.url(),others+'#maren');
+    assert.equal(await atlas.locator(':target h3').textContent(),'Maren');
+    const direct=await atlas.goto(new URL('cast/other-characters/#erik-of-mecklenburg',url).href);
+    assert.equal(direct.status(),200);
+    assert.equal(await atlas.locator(':target h3').textContent(),'Erik of Mecklenburg');
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
-  cases.push('Cast: mobile and desktop layouts, principal routes, supporting anchors, atlas links and portrait migration');
+  cases.push('Cast: mobile and desktop layouts, principal profiles, a shared Other characters page, atlas links and portrait migration');
 }
 async function browserChecks() {
   const browser = await chromium.launch({
