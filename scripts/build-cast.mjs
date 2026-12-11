@@ -80,16 +80,16 @@ ${generated}
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="wordmark" href="../index.html" aria-label="Klaus atlas">Klaus</a>
+    <a class="wordmark" href="../index.html" aria-label="Klaus home">Klaus</a>
     <nav aria-label="Explore Klaus">
-      <a href="../index.html">Atlas</a>
+      <a href="../map.html">Map</a>
       <a href="index.html" aria-current="page">Cast</a>
     </nav>
   </header>
   <main id="main" class="wrap">
 ${content}
   </main>
-  <footer class="site-footer"><a href="../index.html">Explore the Baltic atlas</a></footer>
+  <footer class="site-footer"><a href="../map.html">Explore the Baltic atlas</a></footer>
   <script>
     const strip = document.querySelector('.portrait-index');
     const syncOffset = () => document.documentElement.style.setProperty('--portrait-height', strip.getBoundingClientRect().height + 'px');
@@ -203,7 +203,20 @@ for (const slug of legacyProfiles) {
 }
 outputs.set(`cast/${otherPath}`, legacyPage('Other characters', hasSupporting ? 'other-characters' : 'cast-top', true));
 
-const atlas = read('index.html').toString();
+const atlas = read('map.html').toString();
+const filmBlock = atlas.match(/<script type="application\/json" id="links">([^<]+)<\/script>/);
+assert(filmBlock, 'Missing published video links in atlas');
+const { trailer } = JSON.parse(filmBlock[1]);
+assert(/^[A-Za-z0-9_-]{11}$/.test(trailer ?? ''), 'Set an approved trailer ID in map.html');
+const home = read('index.html').toString();
+const embedSrc = /(<iframe id="trailer-player" src=")[^"]+(")/;
+const watchHref = /(<a class="alternative" id="trailer-youtube" href=")[^"]+(")/;
+assert(embedSrc.test(home) && watchHref.test(home), 'Missing trailer controls in index.html');
+// Keep the atlas's published trailer ID as the source for both pages.
+outputs.set('index.html', home
+  .replace(embedSrc, (_, a, z) => a + 'https://www.youtube-nocookie.com/embed/' + trailer + '?playsinline=1' + z)
+  .replace(watchHref, (_, a, z) => a + 'https://www.youtube.com/watch?v=' + trailer + z));
+
 const castBlock = /(<script type="application\/json" id="character-directory">).*?(<\/script>)/;
 assert(castBlock.test(atlas), 'Missing character directory block in atlas');
 const atlasEntries = atlas.match(/^const storyCast=(.+);$/m);
@@ -211,7 +224,7 @@ assert(atlasEntries, 'Missing story cast in atlas');
 for (const key of JSON.parse(atlasEntries[1].replaceAll("'", '"')).flat()) {
   assert(key in atlasCast, `Atlas character ${key} is absent from cast metadata`);
 }
-outputs.set('index.html', atlas.replace(castBlock, (_, open, close) =>
+outputs.set('map.html', atlas.replace(castBlock, (_, open, close) =>
   open + JSON.stringify(atlasCast).replaceAll('<', '\\u003c') + close));
 
 // Reuse the atlas fonts verbatim, with their original notices.

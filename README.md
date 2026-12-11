@@ -1,10 +1,10 @@
 # Klaus
 
-An interactive chart of the Baltic world of *Klaus*. Follow the eight episodes in the carousel or along the year line. On phones, the card follows a swipe and the year needle follows a finger along the ruler. Numbered seals mark episodes on the linear scale. A two-finger pinch that starts on the chart zooms only the chart, even if the other contact lands on the card or ruler. You can move between episodes without losing the map view; tap a city on the map or in the places panel to center it and read a short description without changing episodes, or tap Klaus to reset the chart. Major ports use larger amber marks; smaller places use outlined pale-green dots. The selected episode’s stops brighten and may show a faction emblem.
+Watch the trailer on the [Klaus home page](https://venetanji.github.io/klaus/), then explore the map and meet the characters. The map is an interactive chart of the Baltic world of *Klaus*. Follow the eight episodes in the carousel or along the year line. On phones, the card follows a swipe and the year needle follows a finger along the ruler. Numbered seals mark episodes on the linear scale. A two-finger pinch that starts on the chart zooms only the chart, even if the other contact lands on the card or ruler. You can move between episodes without losing the map view; tap a city on the map or in the places panel to center it and read a short description without changing episodes, or tap Klaus to reset the chart. Major ports use larger amber marks; smaller places use outlined pale-green dots. The selected episode’s stops brighten and may show a faction emblem.
 
 ## Preview
 
-Open `index.html` in a browser. For local HTTP testing, run `python3 -m http.server 8765` in this directory and visit `http://localhost:8765/`. The map is self-contained and needs no API key or runtime tile requests. Append `?flat` to use the 2D version.
+Open `index.html` for the trailer and links to `map.html` and the cast page. For local HTTP testing, run `python3 -m http.server 8765` in this directory and visit `http://localhost:8765/`. The map is self-contained and needs no API key or runtime tile requests. Append `?flat` to use the 2D version.
 
 ## Cast profiles
 
@@ -14,11 +14,11 @@ Update the audience copy, principal/supporting tier and approved image paths in 
 
 ## Add the films
 
-Click **Trailer → Set video links**. Choose the trailer or an episode, paste its approved HTTPS YouTube link, and save to preview it in this browser. On HTTPS the episode thumbnail opens the player; the direct YouTube link is always available for a linked film. Unlinked episodes have a map thumbnail and a “Film pending” label.
+On the map, click **Trailer → Set video links**. Choose the trailer or an episode, paste its approved HTTPS YouTube link, and save to preview it in this browser. On HTTPS the episode thumbnail opens the player; the direct YouTube link is always available for a linked film. Unlinked episodes have a map thumbnail and a “Coming soon” label.
 
-**Export HTML** downloads a copy containing **all** saved links and **all** custom atlas portraits. For a public release, add only approved IDs to the `links` JSON block in the latest `index.html`. Use `trailer`, `ep1` … `ep8` as keys. Keep the `cast/` directory alongside an exported atlas to use its cast links and approved portraits.
+**Export HTML** downloads a copy containing **all** saved links and **all** custom atlas portraits. For a public release, add only approved IDs to the `links` JSON block in `map.html`. Use `trailer`, `ep1` … `ep8` as keys. Run `node scripts/build-cast.mjs` to sync the home-page player to that trailer ID. Keep the `cast/` directory alongside an exported atlas to use its cast links and approved portraits.
 
-The repository is ready for static GitHub Pages hosting. Select **Settings → Pages → Source → GitHub Actions**. The workflow deploys the atlas, cast pages and their assets from `main` and supports **Run workflow** from Actions. Real embeds need an HTTPS origin and an embeddable video. Open the direct YouTube link signed out to confirm access.
+The repository is ready for static GitHub Pages hosting. Select **Settings → Pages → Source → GitHub Actions**. The workflow deploys the home page, atlas, cast pages and their assets from `main` and supports **Run workflow** from Actions. Real embeds need an HTTPS origin and an embeddable video. Open the direct YouTube link signed out to confirm access.
 
 ## Terrain and dates
 
@@ -30,4 +30,4 @@ Land colors and flurries are dramatic atmosphere, not a historical weather recon
 
 ## Browser check
 
-Install Playwright and Chromium (`npm install --no-save playwright && npx playwright install chromium`), then run `node test/browser.cjs`. The test checks the 2D and WebGL renderers, pan/zoom limits, city centering, the swipeable carousel and ruler, year positions, the sea and seasonal effects, reduced motion, and all eight cards at desktop, square, and phone sizes. Thumbnail loading and player setup use local substitutes; test approved videos separately from a signed-out HTTPS browser.
+Install Playwright and Chromium (`npm install --no-save playwright && npx playwright install chromium`), then run `node test/home.cjs` and `node test/browser.cjs`. The test checks the 2D and WebGL renderers, pan/zoom limits, city centering, the swipeable carousel and ruler, year positions, the sea and seasonal effects, reduced motion, and all eight cards at desktop, square, and phone sizes. Thumbnail loading and player setup use local substitutes; test approved videos separately from a signed-out HTTPS browser.
