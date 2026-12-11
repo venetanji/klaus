@@ -7,8 +7,8 @@ const url = process.argv[2] || 'http://127.0.0.1:8765/';
 const widthCases = [[730,698],[390,844],[320,568],[844,390],[1440,900]];
 const cases = [];
 async function castChecks(browser) {
-  const principals=characters.filter(c=>c.tier==='principal');
-  const supporting=characters.filter(c=>c.tier==='supporting');
+  const principals=characters.filter(c=>c.tier==='principal'&&c.image);
+  const supporting=characters.filter(c=>c.tier==='supporting'&&(c.thumbnail||c.image));
   const cast=new URL('cast/index.html',url).href;
   const others=new URL('cast/other-characters/index.html',url).href;
   const context=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
@@ -53,6 +53,7 @@ async function castChecks(browser) {
       assert.equal(await entry.locator('h3').textContent(),c.name);
       assert.equal(await entry.locator('.support-hook').textContent(),c.hook);
       assert.equal(await entry.getByRole('link').count(),0);
+      assert(await entry.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
     }
     await page.getByRole('link',{name:'Main cast',exact:true}).click();
     assert.equal(page.url(),cast);
@@ -82,7 +83,7 @@ async function castChecks(browser) {
         return [img.naturalWidth,img.naturalHeight];
       }),[256,256]);
     }
-    const pilot=atlas.getByRole('link',{name:'Maren'});
+    const pilot=atlas.locator('#cast [data-character="maren"]');
     assert.match(await pilot.locator('img').getAttribute('src'),/^data:image\/jpeg;base64,/);
     assert(await atlas.evaluate(()=>{
       const saved=JSON.parse(localStorage.getItem('klaus-local-portraits-v1'));
@@ -95,9 +96,7 @@ async function castChecks(browser) {
     await atlas.getByRole('button',{name:'Close panel'}).click();
     await atlas.getByRole('button',{name:'Episode places'}).click();
     assert.match(await atlas.locator('#cast [data-character="klaus"]').getAttribute('href'),/klaus\/index\.html$/);
-    await pilot.click();
-    assert.equal(atlas.url(),others+'#maren');
-    assert.equal(await atlas.locator(':target h3').textContent(),'Maren');
+    assert.equal(await pilot.count(),0,'the default atlas omits characters without a portrait');
     const direct=await atlas.goto(new URL('cast/other-characters/#erik-of-mecklenburg',url).href);
     assert.equal(direct.status(),200);
     assert.equal(await atlas.locator(':target h3').textContent(),'Erik of Mecklenburg');

@@ -50,16 +50,19 @@ for (const entry of characters) {
   }
   if (atlasKey !== undefined) {
     assert(typeof atlasKey === 'string' && slugPattern.test(atlasKey) && !(atlasKey in atlasCast), `Invalid or duplicate atlas key ${atlasKey}`);
-    atlasCast[atlasKey] = { name: entry.name, href: `cast/${tier === 'principal' ? `${slug}/index.html` : `${otherPath}#${slug}`}` };
+    atlasCast[atlasKey] = { name: entry.name };
     const atlasImage = thumbnail ?? image;
     if (atlasImage) atlasCast[atlasKey].image = `cast/${atlasImage}`;
+    if (tier === 'principal' && image) atlasCast[atlasKey].href = `cast/${slug}/index.html`;
+    if (tier === 'supporting' && atlasImage) atlasCast[atlasKey].href = `cast/${otherPath}#${slug}`;
   }
   ids.add(id);
   slugs.add(slug);
 }
 
-const principal = characters.filter((entry) => entry.tier === 'principal');
-assert(principal.length, 'At least one principal character is required');
+const principal = characters.filter((entry) => entry.tier === 'principal' && entry.image);
+const supporting = characters.filter((entry) => entry.tier === 'supporting' && (entry.thumbnail || entry.image));
+assert(principal.length, 'At least one principal character with a portrait is required');
 
 function page({ title, description, prefix, content, directory = false }) {
   return `<!doctype html>
@@ -113,7 +116,7 @@ function card(entry, featured = false) {
 }
 
 function supportingGroup(group) {
-  const entries = characters.filter((entry) => entry.tier === 'supporting' && entry.group === group);
+  const entries = supporting.filter((entry) => entry.group === group);
   if (!entries.length) return '';
   return `<section class="support-group">
       <h2>${escape(group)}</h2>
@@ -130,7 +133,7 @@ function supportingGroup(group) {
     </section>`;
 }
 
-const hasSupporting = characters.some((entry) => entry.tier === 'supporting');
+const hasSupporting = supporting.length > 0;
 const arrow = '<svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2.5 8h11m-4-4 4 4-4 4"/></svg>';
 
 outputs.set('cast/index.html', page({
@@ -234,4 +237,4 @@ if (check) {
   }
 }
 
-console.log(`${principal.length} profiles, ${characters.length - principal.length} supporting characters, ${images.size} images`);
+console.log(`${principal.length} profiles, ${supporting.length} supporting characters, ${images.size} images`);
