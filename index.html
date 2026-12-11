@@ -449,16 +449,17 @@ footer::before{content:"";position:absolute;inset:-27px -10px -8px;background:li
 #app{-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 #map{touch-action:none}
 #weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#timeline{touch-action:none}
-.tick .yr{top:27px;font-size:.78rem}
-.tick[data-upper="true"] .yr{top:auto;bottom:27px}
-.tick i,.tick[aria-current=step] i{height:6px;background:#e2c28d}
-.tick::after,.tick[aria-current=step]::after{content:"";position:absolute;top:-2.5px;left:calc(50% - 2.5px);width:5px;height:5px;background:#c9a470;transform:rotate(45deg);pointer-events:none}
-.tick[data-upper="true"]::after,.tick[data-upper="true"][aria-current=step]::after{top:auto;bottom:-2.5px}
-.tick .episode-no{display:grid;place-items:center;font:700 .73rem/1 var(--chart);font-variant-numeric:tabular-nums;position:absolute;left:50%;top:7px;min-width:21px;height:20px;transform:translateX(-50%);border:1px solid #bd9964b5;border-radius:50%;background:#29271f;color:#f7ddb2;text-shadow:none;pointer-events:none}
-.tick[data-upper="true"] .episode-no{top:auto;bottom:7px}
+#timeline{touch-action:none;--ruler:40px;height:59px}
+#timeline[data-lanes="2"]{--ruler:68px;height:88px}
+/* Both seal lanes sit above the ruler; only the date labels sit beside it. */
+.tick{--seal-top:calc(var(--ruler) - 40px);--to-ruler:calc(var(--ruler) - var(--seal-top));top:var(--seal-top)}
+.tick[data-upper="true"]{--seal-top:0px;top:var(--seal-top)}
+.tick .yr,.tick[data-upper="true"] .yr{top:calc(var(--to-ruler) + 6px);bottom:auto;font-size:.78rem;pointer-events:none}
+.tick i,.tick[data-upper="true"] i,.tick[aria-current=step] i{top:28px;bottom:auto;height:calc(var(--to-ruler) - 28px);background:#e2c28d;opacity:.62}
+.tick::after,.tick[data-upper="true"]::after,.tick[aria-current=step]::after,.tick[data-upper="true"][aria-current=step]::after{content:"";position:absolute;top:calc(var(--to-ruler) - 2.5px);bottom:auto;left:calc(50% - 2.5px);width:5px;height:5px;background:#c9a470;transform:rotate(45deg);pointer-events:none}
+.tick .episode-no,.tick[data-upper="true"] .episode-no{display:grid;place-items:center;font:700 .73rem/1 var(--chart);font-variant-numeric:tabular-nums;position:absolute;left:50%;top:8px;bottom:auto;min-width:21px;height:20px;transform:translateX(-50%);border:1px solid #bd9964b5;border-radius:50%;background:#29271f;color:#f7ddb2;text-shadow:none;pointer-events:none}
 .tick[aria-current=step] .episode-no{background:#f1c78c;border-color:#ffe0ac;color:#39271a;box-shadow:0 0 8px #efbc727a;animation:seal-glow 2.8s ease-in-out infinite}
-.tick[aria-current=step]::after{background:#ffe7bd}
+.tick[aria-current=step]::after,.tick[data-upper="true"][aria-current=step]::after{background:#ffe7bd}
 .tick:hover .episode-no,.tick:focus-visible .episode-no{border-color:#ffedca}
 .tick:focus-visible{outline-color:#ffe4ad;border-radius:6px}
 @keyframes seal-glow{0%,100%{box-shadow:0 0 4px #e9b66868}50%{box-shadow:0 0 12px 2px #f2be7275}}
@@ -469,6 +470,10 @@ footer::before{content:"";position:absolute;inset:-27px -10px -8px;background:li
 #timeline[data-scrub=true] .tick[aria-current] .episode-no{animation:none}
 #episode .ep-lead,#episode #copy{transform:translateX(var(--card-shift,0px));opacity:var(--card-opacity,1)}
 @media(min-width:800px){.tick .yr{visibility:visible}}
+@media(max-width:799px){
+ #timeline[data-near-first=true] .tick:first-of-type:not([aria-current]) .yr,
+ #timeline[data-near-last=true] .tick:last-of-type:not([aria-current]) .yr{visibility:hidden}
+}
 @media(prefers-reduced-motion:reduce){.tick[aria-current=step] .episode-no{animation:none}}
 </style>
 <!-- Cormorant Garamond license
@@ -954,7 +959,10 @@ function fitTimeline(){
   t.style.left=at+'px';t.dataset.upper=String(upper);
  });
  ticks.dataset.lanes=two?'2':'1';
- ticks.style.setProperty('--selection-x',x(episodeYears[Eselected])+'px');
+ const selected=x(episodeYears[Eselected]);
+ ticks.style.setProperty('--selection-x',selected+'px');
+ ticks.dataset.nearFirst=String(Eselected>0&&selected-x(year0)<34);
+ ticks.dataset.nearLast=String(Eselected<EP.length-1&&x(yearN)-selected<40);
  const span=$('#episode-span'), spanWidth=x(endYears[Eselected])-x(episodeYears[Eselected]);
  ticks.dataset.range=String(spanWidth>0&&!pane.hidden&&!isPlaceOnly);
  span.style.left=x(episodeYears[Eselected])+'px';span.style.width=spanWidth+'px';
