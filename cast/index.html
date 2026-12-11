@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Meet the main characters of Klaus, a Baltic story.">
+  <meta name="description" content="Meet the characters of Klaus, a Baltic story.">
   <meta name="theme-color" content="#182428">
   <title>The Cast | Klaus</title>
   <link rel="stylesheet" href="styles.css">
@@ -19,112 +19,258 @@
     </nav>
   </header>
   <main id="main" class="wrap">
-    <div class="directory-intro">
-      <h1>The Cast</h1>
-      <a class="text-link" href="other-characters/index.html">Other characters <svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2.5 8h11m-4-4 4 4-4 4"/></svg></a>
+    <div class="directory-intro" id="cast-top"><h1>The Cast</h1></div>
+    <nav class="portrait-index" aria-label="Jump to a character">
+      <ul class="portrait-track" role="list">
+        <li><a href="#klaus" aria-label="Klaus Störtebeker">
+          <span class="cast-face" aria-hidden="true"><img src="images/klaus-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Klaus</span>
+        </a></li>
+        <li><a href="#anna" aria-label="Anna">
+          <span class="cast-face" aria-hidden="true"><img src="images/anna-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Anna</span>
+        </a></li>
+        <li><a href="#gese" aria-label="Gese">
+          <span class="cast-face" aria-hidden="true"><img src="images/gese-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Gese</span>
+        </a></li>
+        <li><a href="#hinrik" aria-label="Hinrik Voss">
+          <span class="cast-face" aria-hidden="true"><img src="images/hinrik-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Hinrik</span>
+        </a></li>
+        <li><a href="#elin" aria-label="Elin">
+          <span class="cast-face" aria-hidden="true"><img src="images/elin-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Elin</span>
+        </a></li>
+        <li><a href="#cord" aria-label="Cord">
+          <span class="cast-face" aria-hidden="true"><img src="images/cord-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Cord</span>
+        </a></li>
+        <li><a href="#margaret" aria-label="Margaret">
+          <span class="cast-face" aria-hidden="true"><img src="images/margaret-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Margaret</span>
+        </a></li>
+        <li><a href="#albrecht" aria-label="Albrecht III">
+          <span class="cast-face" aria-hidden="true"><img src="images/albrecht-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Albrecht III</span>
+        </a></li>
+        <li><a href="#johan" aria-label="Duke Johan">
+          <span class="cast-face" aria-hidden="true"><img src="images/johan-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Duke Johan</span>
+        </a></li>
+      </ul>
+      <a class="other-jump" href="#other-characters">Other characters <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M8 2.5v11m-4-4 4 4 4-4"/></svg></a>
+    </nav>
+    <div class="profiles">
+    <article id="klaus" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Klaus Störtebeker</h2>
+        <p class="role">Trader and captain</p>
+      </header>
+      <img class="profile-image" src="images/klaus.webp" alt="Klaus Störtebeker stands by the harbor in a red tunic." fetchpriority="high" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">He can make a bargain out of almost anything.</p>
+        <div class="bio"><p>Klaus knows who has freight to move, who has coin to spare and who is bluffing about walking away. He likes the work, and he likes how it feels when a whole room turns to hear him.</p><p>He wants a place for himself and the people who work beside him. He will make a promise to get them there. Delivering on it is harder.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>Wismar and the Baltic</dd></div>
+          <div><dt>Circle</dt><dd>The crew</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article id="anna" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Anna</h2>
+        <p class="role">Merchant</p>
+      </header>
+      <img class="profile-image" src="images/anna.webp" alt="Anna looks up from a ledger with a scale on the table." loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">A good price means little if the freight never leaves.</p>
+        <div class="bio"><p>Anna built her trade by knowing what people owe and which promises can be collected. She has a buyer in mind before anyone else has finished talking about the cargo.</p><p>She is willing to take a risk on Klaus. She expects him to be as clear about the cost as she is.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>Wismar</dd></div>
+          <div><dt>Circle</dt><dd>The quays</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article id="gese" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Gese</h2>
+        <p class="role">Sail mender and trader</p>
+      </header>
+      <img class="profile-image" src="images/gese.webp" alt="Gese rests her hands against a sail on deck." loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">She wants to own a share of the boat she keeps sailing.</p>
+        <div class="bio"><p>Gese knows which seams will hold and what a day of work costs. She carries a little cargo of her own and knows exactly how much canvas belongs to her.</p><p>She will work hard for an agreement she had a voice in. If the terms change, she wants to hear them at the table.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>The Baltic</dd></div>
+          <div><dt>Circle</dt><dd>The crew</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article id="hinrik" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Hinrik Voss</h2>
+        <p class="role">Senior sailor</p>
+      </header>
+      <img class="profile-image" src="images/hinrik.webp" alt="Hinrik Voss hauls a rope on the deck of a cog." loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">Before agreeing to load, he asks who will pay the hands.</p>
+        <div class="bio"><p>Hinrik can feel a load shift before most people see it move. He watches tired hands, teaches by putting someone to work beside him and remembers who stood their watch.</p><p>He knows what an empty pay packet means to a household ashore. He judges a voyage by what the crew can bring home.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>Stockholm and Wismar</dd></div>
+          <div><dt>Circle</dt><dd>The crew</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article id="elin" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Elin</h2>
+        <p class="role">Quay accounts</p>
+      </header>
+      <img class="profile-image" src="images/elin.webp" alt="Elin holds a wooden bowl in the market." loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">She wants every household to be able to check the count.</p>
+        <div class="bio"><p>Elin weighs grain at the quay and keeps the books for people who buy together. She knows how quickly a short measure can become a quarrel between neighbours.</p><p>She likes a person who will carry a sack as readily as make an offer. When a promise affects someone else, she wants them to hear it.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>Stockholm</dd></div>
+          <div><dt>Circle</dt><dd>The quays</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article id="cord" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Cord</h2>
+        <p class="role">Apprentice</p>
+      </header>
+      <img class="profile-image" src="images/cord.webp" alt="Cord looks across a ship’s deck with a tally in his hands." loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">He remembers the words grown-ups say in passing.</p>
+        <div class="bio"><p>Cord learned to get through a crowd by carrying something that looked urgent. Aboard ship, he wants a job that matters enough for someone to notice if he misses it.</p><p>Hinrik trusts him with a count and Gese shows him how to mend a sail. Cord is learning what it means to be trusted with something that can be checked.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>The Baltic</dd></div>
+          <div><dt>Circle</dt><dd>The crew</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article id="margaret" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Margaret</h2>
+        <p class="role">Danish royal regent</p>
+      </header>
+      <img class="profile-image" src="images/margaret.webp" alt="Margaret stands by a window in a red gown and crown." loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">She hears what a room will commit to before she asks.</p>
+        <div class="bio"><p>Margaret knows the difference between a man standing up for her in public and a man keeping his word when the room empties. She remembers who is ready to do both.</p><p>She has a mother’s private concerns and a ruler’s public obligations. Each demands more of her than the people around her can see.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>Denmark</dd></div>
+          <div><dt>Circle</dt><dd>The courts</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article id="albrecht" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Albrecht III</h2>
+        <p class="role">King of Sweden</p>
+      </header>
+      <img class="profile-image" src="images/albrecht.webp" alt="Albrecht III stands in his crown holding a book." loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">A king can send an order. Someone else has to turn the key.</p>
+        <div class="bio"><p>Albrecht takes the authority of his office seriously. He expects the people who hold his castles and serve his court to answer when he sends for them.</p><p>He is also a father. When his son watches how a king handles a refusal, Albrecht has two reasons to hold his ground.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>Sweden and Mecklenburg</dd></div>
+          <div><dt>Circle</dt><dd>The courts</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article id="johan" class="profile with-image" tabindex="-1">
+      <header class="profile-heading">
+        <h2>Duke Johan</h2>
+        <p class="role">Mecklenburg patron</p>
+      </header>
+      <img class="profile-image" src="images/johan.webp" alt="Duke Johan stands beside a table with a rolled document." loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <p class="profile-hook">He can offer a captain protection at a price.</p>
+        <div class="bio"><p>Johan understands how much a ruler depends on people who can move goods and men between ports. He listens closely when Klaus talks about what ships can do.</p><p>He is generous with an opportunity when it serves his cause. The people who take his offers have to work out where his cause ends and theirs begins.</p></div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>Mecklenburg</dd></div>
+          <div><dt>Circle</dt><dd>The courts</dd></div>
+        </dl>
+      </div>
+    </article>
     </div>
-    <ul class="principal-grid" aria-label="Main characters">
-    <li class="cast-card featured">
-      <a href="klaus/index.html" aria-labelledby="name-klaus">
-        <img class="cast-image" src="images/klaus.webp" alt="" fetchpriority="high" decoding="async">
-        <div class="card-copy">
-          <p class="role">Trader and captain</p>
-          <h2 id="name-klaus">Klaus Störtebeker</h2>
-          <p>He can make a bargain out of almost anything.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    <li class="cast-card">
-      <a href="anna/index.html" aria-labelledby="name-anna">
-        <img class="cast-image" src="images/anna.webp" alt="" loading="lazy" decoding="async">
-        <div class="card-copy">
-          <p class="role">Merchant</p>
-          <h2 id="name-anna">Anna</h2>
-          <p>A good price means little if the freight never leaves.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    <li class="cast-card">
-      <a href="gese/index.html" aria-labelledby="name-gese">
-        <img class="cast-image" src="images/gese.webp" alt="" loading="lazy" decoding="async">
-        <div class="card-copy">
-          <p class="role">Sail mender and trader</p>
-          <h2 id="name-gese">Gese</h2>
-          <p>She wants to own a share of the boat she keeps sailing.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    <li class="cast-card">
-      <a href="hinrik/index.html" aria-labelledby="name-hinrik">
-        <img class="cast-image" src="images/hinrik.webp" alt="" loading="lazy" decoding="async">
-        <div class="card-copy">
-          <p class="role">Senior sailor</p>
-          <h2 id="name-hinrik">Hinrik Voss</h2>
-          <p>Before agreeing to load, he asks who will pay the hands.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    <li class="cast-card">
-      <a href="elin/index.html" aria-labelledby="name-elin">
-        <img class="cast-image" src="images/elin.webp" alt="" loading="lazy" decoding="async">
-        <div class="card-copy">
-          <p class="role">Quay accounts</p>
-          <h2 id="name-elin">Elin</h2>
-          <p>She wants every household to be able to check the count.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    <li class="cast-card">
-      <a href="cord/index.html" aria-labelledby="name-cord">
-        <img class="cast-image" src="images/cord.webp" alt="" loading="lazy" decoding="async">
-        <div class="card-copy">
-          <p class="role">Apprentice</p>
-          <h2 id="name-cord">Cord</h2>
-          <p>He remembers the words grown-ups say in passing.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    <li class="cast-card">
-      <a href="margaret/index.html" aria-labelledby="name-margaret">
-        <img class="cast-image" src="images/margaret.webp" alt="" loading="lazy" decoding="async">
-        <div class="card-copy">
-          <p class="role">Danish royal regent</p>
-          <h2 id="name-margaret">Margaret</h2>
-          <p>She hears what a room will commit to before she asks.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    <li class="cast-card">
-      <a href="albrecht/index.html" aria-labelledby="name-albrecht">
-        <img class="cast-image" src="images/albrecht.webp" alt="" loading="lazy" decoding="async">
-        <div class="card-copy">
-          <p class="role">King of Sweden</p>
-          <h2 id="name-albrecht">Albrecht III</h2>
-          <p>A king can send an order. Someone else has to turn the key.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    <li class="cast-card">
-      <a href="johan/index.html" aria-labelledby="name-johan">
-        <img class="cast-image" src="images/johan.webp" alt="" loading="lazy" decoding="async">
-        <div class="card-copy">
-          <p class="role">Mecklenburg patron</p>
-          <h2 id="name-johan">Duke Johan</h2>
-          <p>He can offer a captain protection at a price.</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>
-    </ul>
+    <section id="other-characters" class="supporting" tabindex="-1">
+      <h2>Other characters</h2>
+      <div class="support-groups">
+        <div class="support-shores">
+        <section class="support-group">
+      <h3>The quays</h3>
+      <ul class="support-list">
+        <li id="ragna" tabindex="-1">
+          <span class="cast-face" aria-hidden="true"><img src="images/ragna-face.webp" alt="" width="256" height="256" decoding="async" loading="lazy"></span>
+          <div>
+            <h4>Ragna Voss</h4>
+            <p class="role">Household buyer</p>
+            <p class="support-hook">Hinrik’s sister earns what she can with repairs and shares the cost of food with her neighbours. She wants the portion she paid for.</p>
+          </div>
+        </li>
+        <li id="evert" tabindex="-1">
+          <span class="cast-face" aria-hidden="true"><img src="images/evert-face.webp" alt="" width="256" height="256" decoding="async" loading="lazy"></span>
+          <div>
+            <h4>Evert Bode</h4>
+            <p class="role">Buyer</p>
+            <p class="support-hook">Evert built a business buying goods older firms passed over. He knows that a low price is valuable only while someone else will still buy.</p>
+          </div>
+        </li>
+      </ul>
+    </section></div>
+        <section class="support-group">
+      <h3>The courts</h3>
+      <ul class="support-list">
+        <li id="oluf" tabindex="-1">
+          <span class="cast-face" aria-hidden="true"><img src="images/oluf-face.webp" alt="" width="256" height="256" decoding="async" loading="lazy"></span>
+          <div>
+            <h4>Oluf</h4>
+            <p class="role">Young king of Denmark</p>
+            <p class="support-hook">Oluf grows up hearing adults speak in his name. The people closest to him still see a boy who wants one quiet moment.</p>
+          </div>
+        </li>
+        <li id="erik-of-mecklenburg" tabindex="-1">
+          <span class="cast-face" aria-hidden="true"><img src="images/erik-of-mecklenburg-face.webp" alt="" width="256" height="256" decoding="async" loading="lazy"></span>
+          <div>
+            <h4>Erik of Mecklenburg</h4>
+            <p class="role">Albrecht’s son</p>
+            <p class="support-hook">Erik wants his father to trust his judgment. He has spent his life watching how a crown changes what the people in a room will say.</p>
+          </div>
+        </li>
+        <li id="erik-of-pomerania" tabindex="-1">
+          <span class="cast-face" aria-hidden="true"><img src="images/erik-of-pomerania-face.webp" alt="" width="256" height="256" decoding="async" loading="lazy"></span>
+          <div>
+            <h4>Erik of Pomerania</h4>
+            <p class="role">Young prince</p>
+            <p class="support-hook">Born Bogislaw, he is learning what adults expect of a prince. He watches his mother Maria when he cannot tell what a visitor wants.</p>
+          </div>
+        </li>
+        <li id="maria" tabindex="-1">
+          <span class="cast-face" aria-hidden="true"><img src="images/maria-face.webp" alt="" width="256" height="256" decoding="async" loading="lazy"></span>
+          <div>
+            <h4>Maria of Mecklenburg</h4>
+            <p class="role">Mother and court figure</p>
+            <p class="support-hook">Maria listens for what the court is asking of her son, including what its courtesies leave unsaid.</p>
+          </div>
+        </li>
+        <li id="sven" tabindex="-1">
+          <span class="cast-face" aria-hidden="true"><img src="images/sven-face.webp" alt="" width="256" height="256" decoding="async" loading="lazy"></span>
+          <div>
+            <h4>Sven Sture</h4>
+            <p class="role">Gotland lord</p>
+            <p class="support-hook">Sven knows which doors he can open and what it takes to keep them open. Whoever asks him for shelter should listen to the terms.</p>
+          </div>
+        </li>
+        <li id="konrad" tabindex="-1">
+          <span class="cast-face" aria-hidden="true"><img src="images/konrad-face.webp" alt="" width="256" height="256" decoding="async" loading="lazy"></span>
+          <div>
+            <h4>Konrad von Jungingen</h4>
+            <p class="role">Master of the Teutonic Order</p>
+            <p class="support-hook">Konrad hears merchants, envoys and rulers ask the Order to act. He measures each request against the Order’s own interests.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+      </div>
+    </section>
+    <a class="text-link back-top" href="#cast-top">Back to top <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M8 13.5v-11m-4 4 4-4 4 4"/></svg></a>
   </main>
-  <footer class="site-footer"><a href="../index.html">Explore the Baltic atlas <span aria-hidden="true">↗</span></a></footer>
+  <footer class="site-footer"><a href="../index.html">Explore the Baltic atlas</a></footer>
 </body>
 </html>

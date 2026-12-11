@@ -53,8 +53,7 @@ for (const entry of characters) {
     atlasCast[atlasKey] = { name: entry.name };
     const atlasImage = thumbnail ?? image;
     if (atlasImage) atlasCast[atlasKey].image = `cast/${atlasImage}`;
-    if (tier === 'principal' && image) atlasCast[atlasKey].href = `cast/${slug}/index.html`;
-    if (tier === 'supporting' && atlasImage) atlasCast[atlasKey].href = `cast/${otherPath}#${slug}`;
+    if (tier === 'principal' ? image : atlasImage) atlasCast[atlasKey].href = `cast/index.html#${slug}`;
   }
   ids.add(id);
   slugs.add(slug);
@@ -64,7 +63,7 @@ const principal = characters.filter((entry) => entry.tier === 'principal' && ent
 const supporting = characters.filter((entry) => entry.tier === 'supporting' && (entry.thumbnail || entry.image));
 assert(principal.length, 'At least one principal character with a portrait is required');
 
-function page({ title, description, prefix, content, directory = false }) {
+function page({ title, description, content }) {
   return `<!doctype html>
 ${generated}
 <html lang="en">
@@ -74,57 +73,70 @@ ${generated}
   <meta name="description" content="${escape(description)}">
   <meta name="theme-color" content="#182428">
   <title>${escape(title)} | Klaus</title>
-  <link rel="stylesheet" href="${prefix}styles.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="wordmark" href="${prefix}../index.html" aria-label="Klaus atlas">Klaus</a>
+    <a class="wordmark" href="../index.html" aria-label="Klaus atlas">Klaus</a>
     <nav aria-label="Explore Klaus">
-      <a href="${prefix}../index.html">Atlas</a>
-      <a href="${prefix}index.html"${directory ? ' aria-current="page"' : ''}>Cast</a>
+      <a href="../index.html">Atlas</a>
+      <a href="index.html" aria-current="page">Cast</a>
     </nav>
   </header>
   <main id="main" class="wrap">
 ${content}
   </main>
-  <footer class="site-footer"><a href="${prefix}../index.html">Explore the Baltic atlas <span aria-hidden="true">↗</span></a></footer>
+  <footer class="site-footer"><a href="../index.html">Explore the Baltic atlas</a></footer>
 </body>
 </html>
 `.replace(/[ \t]+$/gm, '');
 }
 
-function image(entry, prefix, { eager = false, linked = false } = {}) {
-  if (!entry.image) return '';
-  const alt = linked ? '' : escape(entry.imageAlt);
-  const loading = eager ? 'fetchpriority="high"' : 'loading="lazy"';
-  return `<img class="cast-image" src="${prefix}${entry.image}" alt="${alt}" ${loading} decoding="async">`;
+const arrow = (path) => `<svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="${path}"/></svg>`;
+
+function thumbnail(entry, lazy = false) {
+  const src = entry.thumbnail ?? entry.image;
+  const image = src ? `<img src="${src}" alt="" width="256" height="256" decoding="async"${lazy ? ' loading="lazy"' : ''}>` : '';
+  return `<span class="cast-face" aria-hidden="true">${image || escape(entry.name.slice(0, 1))}</span>`;
 }
 
-function card(entry, featured = false) {
-  return `<li class="cast-card${featured ? ' featured' : ''}">
-      <a href="${entry.slug}/index.html" aria-labelledby="name-${entry.slug}">
-        ${image(entry, '', { eager: featured, linked: true })}
-        <div class="card-copy">
-          <p class="role">${escape(entry.role)}</p>
-          <h2 id="name-${entry.slug}">${escape(entry.name)}</h2>
-          <p>${escape(entry.hook)}</p>
-          <span class="card-arrow" aria-hidden="true">↗</span>
-        </div>
-      </a>
-    </li>`;
+function portraitLink(entry) {
+  const label = entry.name === 'Klaus Störtebeker' ? 'Klaus' : entry.name === 'Hinrik Voss' ? 'Hinrik' : entry.name;
+  return `<li><a href="#${entry.slug}" aria-label="${escape(entry.name)}">
+          ${thumbnail(entry)}<span>${escape(label)}</span>
+        </a></li>`;
+}
+
+function profile(entry, index) {
+  const picture = entry.image ? `<img class="profile-image" src="${entry.image}" alt="${escape(entry.imageAlt)}" ${index ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">` : '';
+  return `<article id="${entry.slug}" class="profile${picture ? ' with-image' : ''}" tabindex="-1">
+      <header class="profile-heading">
+        <h2>${escape(entry.name)}</h2>
+        <p class="role">${escape(entry.role)}</p>
+      </header>
+      ${picture}
+      <div class="profile-copy">
+        <p class="profile-hook">${escape(entry.hook)}</p>
+        <div class="bio">${entry.bio.map((line) => `<p>${escape(line)}</p>`).join('')}</div>
+        <dl class="profile-details">
+          <div><dt>Home</dt><dd>${escape(entry.home)}</dd></div>
+          <div><dt>Circle</dt><dd>${escape(entry.group)}</dd></div>
+        </dl>
+      </div>
+    </article>`;
 }
 
 function supportingGroup(group) {
   const entries = supporting.filter((entry) => entry.group === group);
   if (!entries.length) return '';
   return `<section class="support-group">
-      <h2>${escape(group)}</h2>
+      <h3>${escape(group)}</h3>
       <ul class="support-list">
-        ${entries.map((entry) => `<li id="${entry.slug}">
-          ${entry.thumbnail ? `<img class="cast-image" src="../${entry.thumbnail}" alt="" width="256" height="256" loading="lazy" decoding="async">` : image(entry, '../', { linked: true })}
+        ${entries.map((entry) => `<li id="${entry.slug}" tabindex="-1">
+          ${thumbnail(entry, true)}
           <div>
-            <h3>${escape(entry.name)}</h3>
+            <h4>${escape(entry.name)}</h4>
             <p class="role">${escape(entry.role)}</p>
             <p class="support-hook">${escape(entry.hook)}</p>
           </div>
@@ -134,58 +146,52 @@ function supportingGroup(group) {
 }
 
 const hasSupporting = supporting.length > 0;
-const arrow = '<svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M2.5 8h11m-4-4 4 4-4 4"/></svg>';
-
 outputs.set('cast/index.html', page({
-  title: 'The Cast', description: 'Meet the main characters of Klaus, a Baltic story.', prefix: '', directory: true,
-  content: `    <div class="directory-intro">
-      <h1>The Cast</h1>
-      ${hasSupporting ? `<a class="text-link" href="${otherPath}">Other characters ${arrow}</a>` : ''}
+  title: 'The Cast',
+  description: 'Meet the characters of Klaus, a Baltic story.',
+  content: `    <div class="directory-intro" id="cast-top"><h1>The Cast</h1></div>
+    <nav class="portrait-index" aria-label="Jump to a character">
+      <ul class="portrait-track" role="list">
+        ${principal.map(portraitLink).join('\n        ')}
+      </ul>
+      ${hasSupporting ? `<a class="other-jump" href="#other-characters">Other characters ${arrow('M8 2.5v11m-4-4 4 4 4-4')}</a>` : ''}
+    </nav>
+    <div class="profiles">
+    ${principal.map(profile).join('\n    ')}
     </div>
-    <ul class="principal-grid" aria-label="Main characters">
-    ${principal.map((entry, index) => card(entry, index === 0)).join('\n    ')}
-    </ul>`,
+    ${hasSupporting ? `<section id="other-characters" class="supporting" tabindex="-1">
+      <h2>Other characters</h2>
+      <div class="support-groups">
+        <div class="support-shores">${groups.slice(0, 2).map(supportingGroup).join('\n        ')}</div>
+        ${supportingGroup(groups[2])}
+      </div>
+    </section>` : ''}
+    <a class="text-link back-top" href="#cast-top">Back to top ${arrow('M8 13.5v-11m-4 4 4-4 4 4')}</a>`,
 }));
 
-if (hasSupporting) outputs.set(`cast/${otherPath}`, page({
-  title: 'Other characters', description: 'The people around Klaus and his crew, from the Baltic quays to the royal courts.', prefix: '../',
-  content: `    <a class="text-link back" href="../index.html">Main cast</a>
-    <div class="support-intro">
-      <h1>Other characters</h1>
-    </div>
-    <div class="support-groups">
-      <div class="support-shores">
-        ${groups.slice(0, 2).map(supportingGroup).join('\n        ')}
-      </div>
-      ${supportingGroup(groups[2])}
-    </div>`,
-}));
-
-principal.forEach((entry, index) => {
-  const next = principal[(index + 1) % principal.length];
-  outputs.set(`cast/${entry.slug}/index.html`, page({
-    title: entry.name, description: entry.hook, prefix: '../',
-    content: `    <a class="text-link back" href="../index.html"><span aria-hidden="true">←</span> All characters</a>
-    <article class="profile${entry.image ? ' with-image' : ''}">
-      <header class="profile-heading">
-        <p class="role">${escape(entry.role)}</p>
-        <h1>${escape(entry.name)}</h1>
-        <p class="profile-hook">${escape(entry.hook)}</p>
-      </header>
-      ${image(entry, '../', { eager: true })}
-      <div class="profile-copy">
-        <div class="bio">${entry.bio.map((line) => `<p>${escape(line)}</p>`).join('')}</div>
-        <dl class="profile-details">
-          <div><dt>Home</dt><dd>${escape(entry.home)}</dd></div>
-          <div><dt>Circle</dt><dd>${escape(entry.group)}</dd></div>
-        </dl>
-      </div>
-    </article>
-    ${principal.length > 1 ? `<nav class="next-character" aria-label="More characters">
-      <a href="../${next.slug}/index.html"><span>Next character</span>${escape(next.name)} <span aria-hidden="true">→</span></a>
-    </nav>` : ''}`,
-  }));
-});
+// Keep published bookmarks working without keeping a second set of profiles.
+function legacyPage(label, slug, preserveFragment = false) {
+  const target = `../index.html#${slug}`;
+  return `<!doctype html>
+${generated}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escape(label)} | Klaus</title>
+  <link rel="stylesheet" href="../styles.css">
+  ${preserveFragment ? `<script>location.replace('../index.html'+(/^#[a-z0-9]+(?:-[a-z0-9]+)*$/.test(location.hash)?location.hash:'#${slug}'));</script>` : `<meta http-equiv="refresh" content="0; url=${target}">`}
+</head>
+<body><main class="wrap directory-intro"><a class="text-link" href="${target}">Continue to ${escape(label)}</a></main></body>
+</html>
+`;
+}
+const legacyProfiles = ['klaus', 'anna', 'gese', 'hinrik', 'elin', 'cord', 'margaret', 'albrecht', 'johan'];
+for (const slug of legacyProfiles) {
+  const entry = principal.find(character => character.slug === slug) ?? supporting.find(character => character.slug === slug);
+  outputs.set(`cast/${slug}/index.html`, legacyPage(entry?.name ?? 'the cast', entry?.slug ?? 'cast-top'));
+}
+outputs.set(`cast/${otherPath}`, legacyPage('Other characters', hasSupporting ? 'other-characters' : 'cast-top', true));
 
 const atlas = read('index.html').toString();
 const castBlock = /(<script type="application\/json" id="character-directory">).*?(<\/script>)/;
