@@ -7,7 +7,7 @@
   <meta name="description" content="Meet the characters of Klaus, a Baltic story.">
   <meta name="theme-color" content="#182428">
   <title>The Cast | Klaus</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=0f6127863f26">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -49,8 +49,10 @@
         <li><a href="#johan" aria-label="Duke Johan">
           <span class="cast-face" aria-hidden="true"><img src="images/johan-face.webp" alt="" width="256" height="256" decoding="async"></span><span>Duke Johan</span>
         </a></li>
+        <li class="other-jump"><a href="#other-characters">
+          <span class="cast-face jump-mark" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M8 2.5v11m-4-4 4 4 4-4"/></svg></span><span>Other characters</span>
+        </a></li>
       </ul>
-      <a class="other-jump" href="#other-characters">Other characters <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M8 2.5v11m-4-4 4 4 4-4"/></svg></a>
     </nav>
     <div class="profiles">
     <article id="klaus" class="profile with-image" tabindex="-1">
@@ -272,5 +274,11 @@
     <a class="text-link back-top" href="#cast-top">Back to top <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M8 13.5v-11m-4 4 4-4 4 4"/></svg></a>
   </main>
   <footer class="site-footer"><a href="../index.html">Explore the Baltic atlas</a></footer>
+  <script>
+    const strip = document.querySelector('.portrait-index');
+    const syncOffset = () => document.documentElement.style.setProperty('--portrait-height', strip.getBoundingClientRect().height + 'px');
+    syncOffset();
+    if ('ResizeObserver' in window) new ResizeObserver(syncOffset).observe(strip);
+  </script>
 </body>
 </html>

@@ -26,6 +26,46 @@ async function castChecks(browser) {
     assert(await fit(),'cast fits a 320px viewport');
     const index=page.getByRole('navigation',{name:'Jump to a character'});
     assert.equal(await index.getByRole('link').count(),principals.length+1);
+    const track=index.locator('.portrait-track');
+    const other=index.getByRole('link',{name:'Other characters',exact:true});
+    const edges=await index.boundingBox();
+    assert(Math.abs(edges.x)<1&&Math.abs(edges.width-320)<1,'the mobile portrait strip reaches both screen edges');
+    assert.equal(await track.getByRole('link').last().getAttribute('href'),'#other-characters','Other characters is the final item inside the swipeable strip');
+    assert((await other.boundingBox()).x>=edges.x+edges.width,'Other characters starts offscreen on phones');
+    const spacing=await track.evaluate(el=>{
+      const trackBox=el.getBoundingClientRect();
+      const first=el.querySelector('a').getBoundingClientRect();
+      const names=[...el.querySelectorAll('a > span:last-child')].map(label=>{
+        const link=label.closest('a').getBoundingClientRect(), range=document.createRange();
+        range.selectNodeContents(label);
+        return [...range.getClientRects()].every(rect=>rect.left>=link.left-.5&&rect.right<=link.right+.5);
+      });
+      return {left:first.left-trackBox.left, names};
+    });
+    assert(spacing.left>=15,'the first portrait has breathing room at the screen edge');
+    assert(spacing.names.every(Boolean),'visible name text stays within its own link');
+    await track.evaluate(el=>{el.scrollLeft=el.scrollWidth});
+    const end=await other.boundingBox();
+    assert(end.x>=edges.x&&end.x+end.width<=edges.x+edges.width-15,'the last link fits with a right margin after scrolling');
+    const named=track.getByRole('link',{name:'Albrecht III'});
+    const label=named.locator('span').last();
+    const originalName=await label.textContent();
+    await label.evaluate(el=>{el.textContent='Albrecht of Mecklenburg, King of Sweden'});
+    const wraps=await named.evaluate(link=>{
+      const range=document.createRange();
+      range.selectNodeContents(link.lastElementChild);
+      const bounds=link.getBoundingClientRect(), rects=[...range.getClientRects()];
+      return rects.length>2&&rects.every(r=>r.left>=bounds.left-.5&&r.right<=bounds.right+.5);
+    });
+    assert(wraps,'a longer name wraps instead of touching adjacent portraits');
+    await named.tap();
+    await page.waitForURL(cast+'#albrecht');
+    const landing=await page.locator(':target').boundingBox(), pinned=await index.boundingBox();
+    const gap=landing.y-pinned.y-pinned.height;
+    assert(gap>=6&&gap<=26,'fragment navigation clears the portrait strip even when a long label makes it taller');
+    await label.evaluate((el,text)=>{el.textContent=text},originalName);
+    await page.goto(cast);
+    await track.evaluate(el=>{el.scrollLeft=0});
     await page.evaluate(()=>{window.castNavigationSentinel=true});
     for (const c of principals) {
       const link=index.getByRole('link',{name:c.name,exact:true});
@@ -45,7 +85,7 @@ async function castChecks(browser) {
         assert(await image.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
       }
     }
-    await index.getByRole('link',{name:'Other characters',exact:true}).tap();
+    await other.tap();
     assert.equal(page.url(),cast+'#other-characters');
     assert.equal(await page.locator('.support-list li').count(),supporting.length);
     for (const c of supporting) {
@@ -63,9 +103,12 @@ async function castChecks(browser) {
     assert(await fit(),'cast fits a desktop viewport');
     assert.equal(await index.getByRole('link').count(),10);
     if(process.env.SHOTS){
+      await track.evaluate(el=>{el.scrollLeft=0});
       await page.screenshot({path:`${process.env.SHOTS}/cast-desktop.png`});
       await page.setViewportSize({width:390,height:844});
       await page.screenshot({path:`${process.env.SHOTS}/cast-phone.png`});
+      await track.evaluate(el=>{el.scrollLeft=el.scrollWidth});
+      await page.screenshot({path:`${process.env.SHOTS}/cast-phone-end.png`});
     }
     const atlas=await context.newPage();
     atlas.on('pageerror',error=>errors.push(error.message));
@@ -123,7 +166,7 @@ async function castChecks(browser) {
     }
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
-  cases.push('Cast: single-page portrait jumps, supporting entries, old bookmarks, atlas links and portrait migration');
+  cases.push('Cast: full-width mobile strip, wrapped names, final supporting-cast link, measured jumps, old bookmarks and atlas links');
 }
 async function browserChecks() {
   const browser = await chromium.launch({

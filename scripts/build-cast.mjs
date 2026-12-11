@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { copyFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -13,6 +14,7 @@ assert(stage !== root && stage !== castRoot && !stage?.startsWith(castRoot + '/'
 
 const read = (path) => readFileSync(join(root, path));
 const metadata = JSON.parse(read('cast/characters.json'));
+const styleVersion = createHash('sha256').update(read('cast/styles.css')).digest('hex').slice(0, 12);
 assert.equal(metadata.version, 1, 'Unsupported cast data version');
 assert(Array.isArray(metadata.characters) && metadata.characters.length, 'Cast entries are required');
 const characters = metadata.characters;
@@ -73,7 +75,7 @@ ${generated}
   <meta name="description" content="${escape(description)}">
   <meta name="theme-color" content="#182428">
   <title>${escape(title)} | Klaus</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=${styleVersion}">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -88,6 +90,12 @@ ${generated}
 ${content}
   </main>
   <footer class="site-footer"><a href="../index.html">Explore the Baltic atlas</a></footer>
+  <script>
+    const strip = document.querySelector('.portrait-index');
+    const syncOffset = () => document.documentElement.style.setProperty('--portrait-height', strip.getBoundingClientRect().height + 'px');
+    syncOffset();
+    if ('ResizeObserver' in window) new ResizeObserver(syncOffset).observe(strip);
+  </script>
 </body>
 </html>
 `.replace(/[ \t]+$/gm, '');
@@ -153,8 +161,10 @@ outputs.set('cast/index.html', page({
     <nav class="portrait-index" aria-label="Jump to a character">
       <ul class="portrait-track" role="list">
         ${principal.map(portraitLink).join('\n        ')}
+        ${hasSupporting ? `<li class="other-jump"><a href="#other-characters">
+          <span class="cast-face jump-mark" aria-hidden="true">${arrow('M8 2.5v11m-4-4 4 4 4-4')}</span><span>Other characters</span>
+        </a></li>` : ''}
       </ul>
-      ${hasSupporting ? `<a class="other-jump" href="#other-characters">Other characters ${arrow('M8 2.5v11m-4-4 4 4 4-4')}</a>` : ''}
     </nav>
     <div class="profiles">
     ${principal.map(profile).join('\n    ')}

@@ -12,10 +12,11 @@
   --line: #c9ab7447;
   --heading: "Klaus Chart", Georgia, serif;
   --gutter: clamp(1rem, 5vw, 4.75rem);
-  --anchor-gap: 6.8rem;
+  --portrait-height: 6.25rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-block-start: var(--portrait-height); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -61,40 +62,42 @@ h1 { font-size: clamp(3rem, 7vw, 7rem); text-wrap: balance; }
   position: sticky;
   top: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: clamp(.4rem, 2vw, 1.3rem);
-  padding: .3rem 0;
-  background: #182428;
+  --track-start: .45rem;
+  --track-end: .45rem;
+  background: var(--sea);
   border-block: 1px solid var(--line);
 }
 .portrait-track {
   display: flex;
-  gap: .08rem;
-  flex: 1;
-  min-width: 0;
+  gap: .25rem;
   list-style: none;
   margin: 0;
-  padding: .23rem .27rem;
+  padding-block: .42rem;
+  padding-inline: var(--track-start) var(--track-end);
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-padding-inline: .27rem;
+  scroll-padding-inline: var(--track-start) var(--track-end);
   scrollbar-width: thin;
   scrollbar-color: #b99762 #26322f;
 }
 .portrait-track li { flex: 0 0 clamp(4rem, 9vw, 5.4rem); min-width: 0; }
 .portrait-track a {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 2.6rem minmax(2.4em, auto);
   justify-items: center;
-  align-content: center;
-  gap: .28rem;
-  min-height: 4.25rem;
-  padding: .3rem .12rem;
+  align-content: start;
+  gap: .32rem;
+  min-height: 44px;
+  height: 100%;
+  padding: .25rem .18rem;
   text-align: center;
   text-decoration: none;
-  white-space: nowrap;
-  font: .77rem/1.25 Georgia, serif;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: .8rem/1.2 Georgia, serif;
 }
+.portrait-track a > :last-child { max-inline-size: 100%; text-wrap: balance; }
 .portrait-track a:focus-visible { outline-offset: -2px; }
 .cast-face {
   display: grid;
@@ -110,23 +113,13 @@ h1 { font-size: clamp(3rem, 7vw, 7rem); text-wrap: balance; }
 }
 .cast-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .portrait-track a:hover .cast-face, .portrait-track a:focus-visible .cast-face { border-color: var(--paper); }
-.portrait-track a:hover, .other-jump:hover { text-decoration: underline; }
-.other-jump {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: .35rem;
-  max-width: 9rem;
-  min-height: 44px;
-  padding-inline: .65rem .25rem;
-  border-left: 1px solid var(--line);
-  color: var(--gold);
-  text-decoration: none;
-  font: .79rem/1.13 Georgia, serif;
-}
+.portrait-track a:hover { text-decoration: underline; }
+.portrait-track .other-jump { flex-basis: clamp(4.8rem, 14vw, 6.8rem); margin-inline-start: .35rem; }
+.other-jump a { color: var(--gold); }
+.cast-face.jump-mark { background: transparent; }
 .other-jump svg, .back-top svg { flex: none; }
 
-.profile, .supporting, .support-list li { scroll-margin-top: var(--anchor-gap); }
+.profile, .supporting, .support-list li { scroll-margin-top: .75rem; }
 .profile:target .profile-heading h2, .support-list li:target h4 { color: var(--gold); }
 .profile:focus-visible, .support-list li:focus-visible, .supporting:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .profile {
@@ -180,10 +173,12 @@ h1 { font-size: clamp(3rem, 7vw, 7rem); text-wrap: balance; }
 
 @media (max-width: 40rem) {
   .site-header { min-height: 3.85rem; }
-  .portrait-index { gap: .25rem; }
-  .portrait-track li { flex-basis: clamp(3.55rem, 15vw, 4.6rem); }
-  .other-jump { max-width: 5.25rem; }
-  .other-jump svg { width: 12px; height: 12px; }
+  .portrait-index {
+    --track-start: max(1rem, env(safe-area-inset-left));
+    --track-end: max(1rem, env(safe-area-inset-right));
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .portrait-track li:not(.other-jump) { flex-basis: clamp(4.15rem, 16vw, 5.3rem); }
   .profile.with-image { grid-template-columns: clamp(5.1rem, 27vw, 8.5rem) minmax(0, 1fr); column-gap: .85rem; }
   .profile-heading { align-self: center; }
   .profile.with-image .profile-copy { grid-column: 1 / -1; }
