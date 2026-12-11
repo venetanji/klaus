@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - index.html
+      - cast/**
+      - scripts/build-cast.mjs
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -22,10 +24,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Stage the public atlas
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check and stage the public site
         run: |
-          mkdir -p _site
-          cp index.html _site/index.html
+          node scripts/build-cast.mjs --check
+          node scripts/build-cast.mjs --stage _site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

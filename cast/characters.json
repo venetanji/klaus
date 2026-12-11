@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "characters": [
+    {
+      "id": "person.klaus",
+      "slug": "klaus",
+      "name": "Klaus Störtebeker",
+      "role": "Trader and captain",
+      "home": "Wismar and the Baltic",
+      "group": "The crew",
+      "tier": "principal",
+      "hook": "He can make a bargain out of almost anything.",
+      "bio": [
+        "Klaus knows who has freight to move, who has coin to spare and who is bluffing about walking away. He likes the work, and he likes how it feels when a whole room turns to hear him.",
+        "He wants a place for himself and the people who work beside him. He will make a promise to get them there. Delivering on it is harder."
+      ],
+      "atlasKey": "klaus",
+      "image": "images/klaus.webp",
+      "imageAlt": "Klaus Störtebeker stands by the harbor in a red tunic.",
+      "thumbnail": "images/klaus-face.webp"
+    },
+    {
+      "id": "person.anna-wismar",
+      "slug": "anna",
+      "name": "Anna",
+      "role": "Merchant",
+      "home": "Wismar",
+      "group": "The quays",
+      "tier": "principal",
+      "hook": "A good price means little if the freight never leaves.",
+      "bio": [
+        "Anna built her trade by knowing what people owe and which promises can be collected. She has a buyer in mind before anyone else has finished talking about the cargo.",
+        "She is willing to take a risk on Klaus. She expects him to be as clear about the cost as she is."
+      ],
+      "atlasKey": "anna",
+      "image": "images/anna.webp",
+      "imageAlt": "Anna looks up from a ledger with a scale on the table.",
+      "thumbnail": "images/anna-face.webp"
+    },
+    {
+      "id": "person.gese",
+      "slug": "gese",
+      "name": "Gese",
+      "role": "Sail mender and trader",
+      "home": "The Baltic",
+      "group": "The crew",
+      "tier": "principal",
+      "hook": "She wants to own a share of the boat she keeps sailing.",
+      "bio": [
+        "Gese knows which seams will hold and what a day of work costs. She carries a little cargo of her own and knows exactly how much canvas belongs to her.",
+        "She will work hard for an agreement she had a voice in. If the terms change, she wants to hear them at the table."
+      ],
+      "atlasKey": "gese",
+      "image": "images/gese.webp",
+      "imageAlt": "Gese rests her hands against a sail on deck.",
+      "thumbnail": "images/gese-face.webp"
+    },
+    {
+      "id": "person.hinrik-voss",
+      "slug": "hinrik",
+      "name": "Hinrik Voss",
+      "role": "Senior sailor",
+      "home": "Stockholm and Wismar",
+      "group": "The crew",
+      "tier": "principal",
+      "hook": "Before agreeing to load, he asks who will pay the hands.",
+      "bio": [
+        "Hinrik can feel a load shift before most people see it move. He watches tired hands, teaches by putting someone to work beside him and remembers who stood their watch.",
+        "He knows what an empty pay packet means to a household ashore. He judges a voyage by what the crew can bring home."
+      ],
+      "atlasKey": "hinrik",
+      "thumbnail": "images/hinrik-face.webp"
+    },
+    {
+      "id": "person.elin-stockholm",
+      "slug": "elin",
+      "name": "Elin",
+      "role": "Quay accounts",
+      "home": "Stockholm",
+      "group": "The quays",
+      "tier": "principal",
+      "hook": "She wants every household to be able to check the count.",
+      "bio": [
+        "Elin weighs grain at the quay and keeps the books for people who buy together. She knows how quickly a short measure can become a quarrel between neighbours.",
+        "She likes a person who will carry a sack as readily as make an offer. When a promise affects someone else, she wants them to hear it."
+      ],
+      "atlasKey": "elin",
+      "image": "images/elin.webp",
+      "imageAlt": "Elin holds a wooden bowl in the market.",
+      "thumbnail": "images/elin-face.webp"
+    },
+    {
+      "id": "person.cord",
+      "slug": "cord",
+      "name": "Cord",
+      "role": "Apprentice",
+      "home": "The Baltic",
+      "group": "The crew",
+      "tier": "principal",
+      "hook": "He remembers the words grown-ups say in passing.",
+      "bio": [
+        "Cord learned to get through a crowd by carrying something that looked urgent. Aboard ship, he wants a job that matters enough for someone to notice if he misses it.",
+        "Hinrik trusts him with a count and Gese shows him how to mend a sail. Cord is learning what it means to be trusted with something that can be checked."
+      ],
+      "atlasKey": "cord",
+      "image": "images/cord.webp",
+      "imageAlt": "Cord looks across a ship’s deck with a tally in his hands.",
+      "thumbnail": "images/cord-face.webp"
+    },
+    {
+      "id": "person.margaret",
+      "slug": "margaret",
+      "name": "Margaret",
+      "role": "Danish royal regent",
+      "home": "Denmark",
+      "group": "The courts",
+      "tier": "principal",
+      "hook": "She hears what a room will commit to before she asks.",
+      "bio": [
+        "Margaret knows the difference between a man standing up for her in public and a man keeping his word when the room empties. She remembers who is ready to do both.",
+        "She has a mother’s private concerns and a ruler’s public obligations. Each demands more of her than the people around her can see."
+      ],
+      "atlasKey": "margaret",
+      "image": "images/margaret.webp",
+      "imageAlt": "Margaret stands by a window in a red gown and crown.",
+      "thumbnail": "images/margaret-face.webp"
+    },
+    {
+      "id": "person.albrecht-iii",
+      "slug": "albrecht",
+      "name": "Albrecht III",
+      "role": "King of Sweden",
+      "home": "Sweden and Mecklenburg",
+      "group": "The courts",
+      "tier": "principal",
+      "hook": "A king can send an order. Someone else has to turn the key.",
+      "bio": [
+        "Albrecht takes the authority of his office seriously. He expects the people who hold his castles and serve his court to answer when he sends for them.",
+        "He is also a father. When his son watches how a king handles a refusal, Albrecht has two reasons to hold his ground."
+      ],
+      "atlasKey": "albrecht",
+      "image": "images/albrecht.webp",
+      "imageAlt": "Albrecht III stands in his crown holding a book.",
+      "thumbnail": "images/albrecht-face.webp"
+    },
+    {
+      "id": "person.johan-mecklenburg-mentor",
+      "slug": "johan",
+      "name": "Duke Johan",
+      "role": "Mecklenburg patron",
+      "home": "Mecklenburg",
+      "group": "The courts",
+      "tier": "principal",
+      "hook": "He can offer a captain protection at a price.",
+      "bio": [
+        "Johan understands how much a ruler depends on people who can move goods and men between ports. He listens closely when Klaus talks about what ships can do.",
+        "He is generous with an opportunity when it serves his cause. The people who take his offers have to work out where his cause ends and theirs begins."
+      ],
+      "atlasKey": "johan",
+      "image": "images/johan.webp",
+      "imageAlt": "Duke Johan stands beside a table with a rolled document.",
+      "thumbnail": "images/johan-face.webp"
+    },
+    {
+      "id": "person.maren",
+      "slug": "maren",
+      "name": "Maren",
+      "role": "Pilot",
+      "home": "The Baltic",
+      "group": "The crew",
+      "tier": "supporting",
+      "hook": "Maren reads the coast and the people on watch. She wants a pilot to have the authority to say when a ship should wait.",
+      "bio": [],
+      "atlasKey": "maren"
+    },
+    {
+      "id": "person.oluf",
+      "slug": "oluf",
+      "name": "Oluf",
+      "role": "Young king of Denmark",
+      "home": "Denmark",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Oluf grows up hearing adults speak in his name. The people closest to him still see a boy who wants one quiet moment.",
+      "bio": [],
+      "image": "images/oluf.webp",
+      "imageAlt": "Oluf sits at a table in a blue tunic.",
+      "thumbnail": "images/oluf-face.webp"
+    },
+    {
+      "id": "person.erik-mecklenburg",
+      "slug": "erik-of-mecklenburg",
+      "name": "Erik of Mecklenburg",
+      "role": "Albrecht’s son",
+      "home": "Mecklenburg",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Erik wants his father to trust his judgment. He has spent his life watching how a crown changes what the people in a room will say.",
+      "bio": [],
+      "atlasKey": "erik",
+      "image": "images/erik-of-mecklenburg.webp",
+      "imageAlt": "Erik of Mecklenburg pauses in a stone passage with a letter.",
+      "thumbnail": "images/erik-of-mecklenburg-face.webp"
+    },
+    {
+      "id": "person.erik-pomerania",
+      "slug": "erik-of-pomerania",
+      "name": "Erik of Pomerania",
+      "role": "Young prince",
+      "home": "Pomerania and Denmark",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Born Bogislaw, he is learning what adults expect of a prince. He watches his mother Maria when he cannot tell what a visitor wants.",
+      "bio": [],
+      "atlasKey": "heir",
+      "image": "images/erik-of-pomerania.webp",
+      "imageAlt": "Erik of Pomerania studies a wax tablet by a window.",
+      "thumbnail": "images/erik-of-pomerania-face.webp"
+    },
+    {
+      "id": "person.maria-mecklenburg",
+      "slug": "maria",
+      "name": "Maria of Mecklenburg",
+      "role": "Mother and court figure",
+      "home": "Mecklenburg",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Maria listens for what the court is asking of her son, including what its courtesies leave unsaid.",
+      "bio": [],
+      "image": "images/maria.webp",
+      "imageAlt": "Maria of Mecklenburg stands beside a bed in a green dress.",
+      "thumbnail": "images/maria-face.webp"
+    },
+    {
+      "id": "person.sofia-pomerania-wolgast",
+      "slug": "sofia",
+      "name": "Sofia of Pomerania-Wolgast",
+      "role": "Duchess",
+      "home": "Gotland",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Sofia understands that refuge, loyalty and the means to defend a harbour all carry a cost. She has to weigh who will bear it.",
+      "bio": [],
+      "atlasKey": "sofia"
+    },
+    {
+      "id": "person.ragna-stockholm",
+      "slug": "ragna",
+      "name": "Ragna Voss",
+      "role": "Household buyer",
+      "home": "Stockholm",
+      "group": "The quays",
+      "tier": "supporting",
+      "hook": "Hinrik’s sister earns what she can with repairs and shares the cost of food with her neighbours. She wants the portion she paid for.",
+      "bio": [],
+      "image": "images/ragna.webp",
+      "imageAlt": "Ragna Voss works with her hands beside a wicker basket.",
+      "thumbnail": "images/ragna-face.webp"
+    },
+    {
+      "id": "person.niels-bonde",
+      "slug": "niels",
+      "name": "Niels Bonde",
+      "role": "Cargo clerk",
+      "home": "Denmark",
+      "group": "The quays",
+      "tier": "supporting",
+      "hook": "Niels knows every mark in the hold and what each one is worth to someone ashore. His pay depends on getting the cargo where it belongs.",
+      "bio": []
+    },
+    {
+      "id": "person.evert-bode",
+      "slug": "evert",
+      "name": "Evert Bode",
+      "role": "Buyer",
+      "home": "Hamburg",
+      "group": "The quays",
+      "tier": "supporting",
+      "hook": "Evert built a business buying goods older firms passed over. He knows that a low price is valuable only while someone else will still buy.",
+      "bio": [],
+      "image": "images/evert.webp",
+      "imageAlt": "Evert Bode inspects cloth in a storeroom.",
+      "thumbnail": "images/evert-face.webp"
+    },
+    {
+      "id": "person.tideke-visby",
+      "slug": "tideke",
+      "name": "Tideke",
+      "role": "Warehouse keeper",
+      "home": "Visby",
+      "group": "The quays",
+      "tier": "supporting",
+      "hook": "Tideke keeps promises small enough to honour. A dry corner in his storeroom is worth something to anyone waiting on a tide.",
+      "bio": []
+    },
+    {
+      "id": "person.sven-sture",
+      "slug": "sven",
+      "name": "Sven Sture",
+      "role": "Gotland lord",
+      "home": "Gotland",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Sven knows which doors he can open and what it takes to keep them open. Whoever asks him for shelter should listen to the terms.",
+      "bio": [],
+      "image": "images/sven.webp",
+      "imageAlt": "Sven Sture stands at a window in a fur-lined cloak.",
+      "thumbnail": "images/sven-face.webp"
+    },
+    {
+      "id": "person.lubbert-sak",
+      "slug": "lubbert",
+      "name": "Lubbert Sak",
+      "role": "Hanse envoy",
+      "home": "The Hanseatic towns",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Lubbert is paid to turn a roomful of competing promises into terms that people can stand behind.",
+      "bio": []
+    },
+    {
+      "id": "person.bo-jonsson-grip",
+      "slug": "bo-jonsson-grip",
+      "name": "Bo Jonsson Grip",
+      "role": "Swedish steward",
+      "home": "Sweden",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Bo has spent years accumulating the authority that comes with holding land, castles and obligations. A great many people depend on his arrangements.",
+      "bio": []
+    },
+    {
+      "id": "person.henrik-parow",
+      "slug": "henrik-parow",
+      "name": "Henrik Parow",
+      "role": "Danish witness",
+      "home": "Denmark",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Henrik lends his name to commitments that can carry a cost beyond the council chamber.",
+      "bio": []
+    },
+    {
+      "id": "person.konrad-von-jungingen",
+      "slug": "konrad",
+      "name": "Konrad von Jungingen",
+      "role": "Master of the Teutonic Order",
+      "home": "The Baltic",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Konrad hears merchants, envoys and rulers ask the Order to act. He measures each request against the Order’s own interests.",
+      "bio": [],
+      "image": "images/konrad.webp",
+      "imageAlt": "Konrad von Jungingen is seated at a table of papers.",
+      "thumbnail": "images/konrad-face.webp"
+    },
+    {
+      "id": "person.nikolaus-schoke",
+      "slug": "nikolaus-schoke",
+      "name": "Nikolaus Schoke",
+      "role": "Civic official",
+      "home": "Hamburg",
+      "group": "The quays",
+      "tier": "supporting",
+      "hook": "Nikolaus hears what an uncertain route costs a city that lives on trade. A merchant is only one of the people he has to answer to.",
+      "bio": []
+    },
+    {
+      "id": "person.keno-tom-brok",
+      "slug": "keno-tom-brok",
+      "name": "Keno tom Brok",
+      "role": "East Frisian lord",
+      "home": "East Friesland",
+      "group": "The courts",
+      "tier": "supporting",
+      "hook": "Keno knows the value of a safe harbour. The crews who hope to use his shore bring him obligations as well as opportunities.",
+      "bio": []
+    }
+  ]
+}

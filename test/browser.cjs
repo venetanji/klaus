@@ -2,15 +2,94 @@
 const assert = require('node:assert/strict');
 const {spawn} = require('node:child_process');
 const {chromium} = require('playwright');
+const {characters} = require('../cast/characters.json');
 const url = process.argv[2] || 'http://127.0.0.1:8765/';
 const widthCases = [[730,698],[390,844],[320,568],[844,390],[1440,900]];
 const cases = [];
+async function castChecks(browser) {
+  const principals=characters.filter(c=>c.tier==='principal');
+  const supporting=characters.filter(c=>c.tier==='supporting');
+  const cast=new URL('cast/index.html',url).href;
+  const context=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
+  try {
+    const page=await context.newPage();
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(url+'?flat#episode=4');
+    await page.getByRole('link',{name:'Cast',exact:true}).click();
+    assert.equal(page.url(),cast);
+    const fit=()=>page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth);
+    assert(await fit(),'cast directory fits a 320px viewport');
+    assert.equal(await page.locator('.cast-card').count(),principals.length);
+    assert.equal(await page.locator('.support-list li').count(),supporting.length);
+    for (const c of principals) {
+      const link=page.getByRole('link',{name:c.name,exact:true});
+      assert.equal(await link.getAttribute('href'),c.slug+'/index.html');
+      await link.click();
+      assert.equal(await page.locator('h1').textContent(),c.name);
+      assert(await fit(),c.name+' profile fits a 320px viewport');
+      const image=page.locator('.profile .cast-image');
+      assert.equal(await image.count(),c.image?1:0);
+      if(c.image){
+        assert.equal(await image.getAttribute('alt'),c.imageAlt);
+        assert(await image.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+      }
+      await page.getByRole('link',{name:'All characters'}).click();
+    }
+    for (const c of supporting) assert.equal(await page.locator('#'+c.slug+' h4').textContent(),c.name);
+    await page.setViewportSize({width:1440,height:900});
+    assert(await fit(),'cast directory fits a desktop viewport');
+    if(principals.length>=4){
+      const firstRow=await page.locator('.cast-card:not(.featured)').evaluateAll(cards=>cards.filter(card=>card.offsetTop===cards[0].offsetTop).length);
+      assert.equal(firstRow,3,'first row after the featured profile uses three columns');
+    }
+
+    const atlas=await context.newPage();
+    atlas.on('pageerror',error=>errors.push(error.message));
+    await atlas.addInitScript(()=>{
+      if(sessionStorage.getItem('cast-test-seeded'))return;
+      const canvas=document.createElement('canvas');
+      localStorage.setItem('klaus-local-portraits-v1',JSON.stringify({hanne:canvas.toDataURL('image/jpeg')}));
+      sessionStorage.setItem('cast-test-seeded','true');
+    });
+    await atlas.goto(url+'?flat#episode=4');
+    await atlas.getByRole('button',{name:'Episode places'}).click();
+    const klaus=characters.find(c=>c.slug==='klaus');
+    if(klaus.thumbnail){
+      const face=atlas.locator('#cast [data-character="klaus"] img');
+      assert.equal(await face.getAttribute('src'),'cast/'+klaus.thumbnail);
+      assert.deepEqual(await face.evaluate(async img=>{
+        await img.decode();
+        return [img.naturalWidth,img.naturalHeight];
+      }),[256,256]);
+    }
+    const pilot=atlas.getByRole('link',{name:'Maren'});
+    assert.match(await pilot.locator('img').getAttribute('src'),/^data:image\/jpeg;base64,/);
+    assert(await atlas.evaluate(()=>{
+      const saved=JSON.parse(localStorage.getItem('klaus-local-portraits-v1'));
+      return saved.maren&&!saved.hanne;
+    }),'legacy portrait is stored under the current name');
+    await atlas.getByRole('button',{name:'Edit portraits'}).click();
+    await atlas.getByRole('button',{name:'Maren'}).click();
+    await atlas.getByRole('button',{name:'Remove portrait'}).click();
+    assert.equal(await atlas.getByRole('status').filter({hasText:'Portrait removed.'}).count(),1);
+    await atlas.getByRole('button',{name:'Close panel'}).click();
+    await atlas.getByRole('button',{name:'Episode places'}).click();
+    assert.match(await atlas.locator('#cast [data-character="klaus"]').getAttribute('href'),/klaus\/index\.html$/);
+    await pilot.click();
+    assert.equal(atlas.url(),cast+'#maren');
+    assert.equal(await atlas.locator(':target h4').textContent(),'Maren');
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
+  cases.push('Cast: mobile and desktop layouts, principal routes, supporting anchors, atlas links and portrait migration');
+}
 async function browserChecks() {
   const browser = await chromium.launch({
     executablePath:process.env.CHROMIUM || undefined,
     args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
   });
   try {
+    await castChecks(browser);
     const compact=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const rulerPage=await compact.newPage();
     await rulerPage.goto(url+'?flat#episode=2');
@@ -249,7 +328,8 @@ async function browserChecks() {
     const dimensions=await frame.boundingBox(); assert(dimensions.width>=200&&dimensions.height>=200);
     assert.match(await frame.getAttribute('src'),/embed\/M7lc1UVf-VE.*playsinline=1.*autoplay=1/);
     assert.match(await film.getByRole('link',{name:'Watch on YouTube'}).getAttribute('href'),/watch\?v=M7lc1UVf-VE/);
-    await film.locator('#dialog-close').click(); assert.equal(await frame.count(),0);
+    await film.locator('#dialog-close').click();
+    await frame.waitFor({state:'detached'});
     await film.getByRole('button',{name:'Next episode'}).click();
     await film.waitForFunction(()=>!document.querySelector('#film img'));
     assert(await film.getByRole('button',{name:/Play episode 4/i}).isVisible(),'missing thumbnail preserves the play control');
